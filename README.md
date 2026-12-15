@@ -16,7 +16,7 @@ A single HTML file that works offline. Open it in Chrome or Edge.
 - **Wiring Workbench**: connect the button, resistor, LED, servo and ultrasonic sensor to the Arduino, check, then power on and test.
 - **Block Coder** (Grades 6–9): blocks run on a virtual Arduino and show the real C++.
 - **Code Lab** (Grades 10–12): type real Arduino C++, verify, upload to a virtual Arduino, pass mission tests.
-- **Teacher dashboard** (🔒 Teacher, default PIN 1234): student status, stars grid, top mistakes, CSV export.
+- **Teacher dashboard** (🔒 Teacher, PIN protected): student status, stars grid, top mistakes, CSV export.
 
 ### Collecting student progress
 - **Online**: Teacher → Data & Sync → copy the Apps Script code into a Google Sheet, deploy as a Web app, paste the URL on every laptop. Press "Pull from sheet" to see the whole class.
