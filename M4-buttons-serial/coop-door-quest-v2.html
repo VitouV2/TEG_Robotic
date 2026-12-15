@@ -452,7 +452,8 @@ var lastPick='';
 var _ans=ans;ans=function(ok,a){try{var it=P.items[P.i];var label=it.q||(it.code?'Bug: '+it.code[it.x].trim():'')||it.ins;track('q',P.A.id,label,ok,ok?'':lastPick)}catch(e){}_ans(ok,a)};
 var _fin=finish;finish=function(){try{track('done',P.A.id,Math.max(0,P.h),P.h>0,P.ok+'/'+P.items.length)}catch(e){}_fin()};
 /* Google Sheet live sync (optional) */
-function syncURL(){return lsg('cdq_url')||''}
+var DEFAULT_URL='';
+function syncURL(){var v=lsg('cdq_url');return v==null?DEFAULT_URL:v}
 var QUE=(function(){try{return JSON.parse(lsg('cdq_q'))||[]}catch(e){return []}})();
 function queueSync(e){if(!syncURL())return;QUE.push(e);if(QUE.length>5000)QUE.splice(0,QUE.length-5000);lss('cdq_q',JSON.stringify(QUE))}
 var syncing=false;
