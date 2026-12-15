@@ -19,7 +19,7 @@ A single HTML file that works offline. Open it in Chrome or Edge.
 - **Teacher dashboard** (🔒 Teacher, PIN protected): student status, stars grid, top mistakes, CSV export.
 
 ### Collecting student progress
-- **Online**: Teacher → Data & Sync → copy the Apps Script code into a Google Sheet, deploy as a Web app, paste the URL on every laptop. Press "Pull from sheet" to see the whole class.
+- **Online**: this copy already sends every answer to the TEG Google Sheet (no setup on student laptops). The teacher enters the secret Sheet read key once in Teacher → Data & Sync, then presses "Pull from sheet" to see the whole class.
 - **Offline**: students tap "Send progress" and send the code (e.g. on Telegram), or save a backup file on each laptop. Import them in Data & Sync.
 
 Pins: button 2, LED 13, servo 9, ultrasonic Trig 6 / Echo 7. The smart door challenge uses servo pin 3 (change `CHAL_SERVO` in the file).
