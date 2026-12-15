@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coop Door Quest v2: M4 Buttons &amp; Serial Monitor</title>
+<meta name="claude:search" content="Coop Door Quest is a game-based practice site for the Arduino lesson Buttons and Serial Monitor (grades 10 to 12, English with Khmer help). Students sort inputs and outputs, wire the button, LED, servo and ultrasonic sensor, put Arduino C++ lines in order, hunt bugs, predict Serial Monitor output, and test a chicken-coop door in a virtual simulator. Includes hearts, stars, XP and a speed round.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;700&display=swap">
+<style>
+:root{--bg:#f2f6fc;--pan:#fff;--ink:#12203a;--mute:#5a6785;--line:#cfd9ea;--gold:#ffc233;--blue:#2563eb;--org:#e8590c;--grn:#12915a;--ok:#d4f2e2;--no:#fbdad5;--okb:#12915a;--nob:#d33f2b;--code:#0e1830;--codeink:#d9e7ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1222;--pan:#16213d;--ink:#eef3ff;--mute:#a9b6d6;--line:#2c3b63;--ok:#0f4631;--no:#5a2625;--okb:#3ddc97;--nob:#ff7b6b;--code:#070d1c;--blue:#6ea0ff;--org:#ff9248;--grn:#3ddc97;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1222;--pan:#16213d;--ink:#eef3ff;--mute:#a9b6d6;--line:#2c3b63;--ok:#0f4631;--no:#5a2625;--okb:#3ddc97;--nob:#ff7b6b;--code:#070d1c;--blue:#6ea0ff;--org:#ff9248;--grn:#3ddc97;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Segoe UI","Noto Sans Khmer","Leelawadee UI","Khmer OS",Roboto,sans-serif}
+#app{max-width:820px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.05;margin:.1em 0 .2em;letter-spacing:-.02em}
+h2{margin:.3em 0}
+.sub{color:var(--mute);margin:0 0 12px}.km{color:var(--mute);font-size:.92em}
+.nokm .km{display:none}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.b{border:2px solid var(--ink);background:var(--pan);border-radius:12px;padding:9px 18px;font-weight:700;box-shadow:0 3px 0 var(--ink)}
+.b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.b.go{background:var(--gold);color:#12203a}.b.sm{padding:4px 12px;font-size:.95rem}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%;background:var(--gold)}
+.card-b,.act{display:block;width:100%;text-align:left;background:var(--pan);border:2px solid var(--ink);border-left:12px solid var(--c);border-radius:16px;padding:12px 16px;margin-bottom:12px;box-shadow:0 4px 0 var(--ink)}
+.card-b:active,.act:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.card-b b{font-size:1.3rem}.card-b span.e{font-size:1.9rem;margin-right:8px}.card-b small,.act small{display:block;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.grid .act{margin:0}.act .st{letter-spacing:2px}
+details{background:var(--pan);border:2px solid var(--line);border-radius:14px;padding:6px 16px;margin:10px 0 18px}summary{font-weight:700;cursor:pointer;padding:6px 0}details p{margin:.5em 0}
+code{font:.92em ui-monospace,Consolas,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:6px;padding:1px 6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:700}
+.ins{background:var(--c);color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;margin-bottom:12px}
+.card{background:var(--pan);border:2px solid var(--ink);border-radius:16px;padding:14px 18px;margin-bottom:12px}
+.q{font-size:1.25rem;margin:.1em 0 .4em}
+pre.code,.ser{font:15px/1.5 ui-monospace,Consolas,Menlo,monospace;background:var(--code);color:var(--codeink);border-radius:12px;padding:12px 14px;margin:8px 0;overflow-x:auto;white-space:pre}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:2px solid var(--ink);background:var(--pan);border-radius:12px;padding:11px 14px;font-weight:600;font-size:1.05rem}
+.opt.ok,.m.ok{background:var(--ok);border-color:var(--okb)}.opt.no,.m.no{background:var(--no);border-color:var(--nob)}.opt:disabled,.m:disabled,.ln:disabled{cursor:default}
+.ln{display:block;width:100%;text-align:left;font:15px ui-monospace,Consolas,monospace;white-space:pre;background:var(--code);color:var(--codeink);border:3px solid transparent;border-radius:8px;padding:7px 12px;margin:4px 0;overflow-x:auto}
+.ln.ok{border-color:var(--okb)}.ln.no{border-color:var(--nob)}.ln:disabled{opacity:.35}.ln.keep:disabled{opacity:1}
+.cols{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.m{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--pan);border-radius:12px;padding:9px;margin-bottom:8px;font-size:.95rem}.m.on{border-color:var(--gold);background:var(--gold);color:#12203a}
+.fb{border-radius:12px;padding:10px 14px;margin:12px 0}.fb.ok{background:var(--ok)}.fb.no{background:var(--no)}
+.center{text-align:center}.big{font-size:3rem;margin:.1em 0}
+.tmr{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:12px}.tmr i{display:block;height:100%;width:100%;background:var(--c)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{border:2px solid var(--line);background:var(--pan);border-radius:99px;padding:5px 14px;font-weight:700}.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:640px){.lab,.cols{grid-template-columns:1fr}}
+.scene{background:var(--pan);border:2px solid var(--ink);border-radius:16px;padding:14px;display:grid;gap:12px;justify-items:center}
+#pb{width:110px;height:110px;border-radius:50%;border:6px solid var(--ink);background:var(--org);color:#fff;font-weight:800;font-size:1.05rem;touch-action:none;user-select:none;box-shadow:0 6px 0 var(--ink)}
+#pb.dn{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.pin{font:700 1rem ui-monospace,Consolas,monospace;padding:4px 12px;border-radius:99px;color:#fff;background:var(--blue)}.pin.lo{background:var(--org)}
+.led{width:46px;height:46px;border-radius:50%;border:4px solid var(--ink);background:#4b5568;transition:.15s}.led.on{background:#ffe14d;box-shadow:0 0 22px 8px #ffe14d99}
+.door{position:relative;width:100%;height:110px;background:linear-gradient(var(--line),var(--line)) 0 100%/100% 6px no-repeat}
+.arm{position:absolute;left:14px;bottom:8px;width:90px;height:12px;background:var(--org);border-radius:6px;transform-origin:6px 6px;transition:transform .35s}
+.hen{position:absolute;bottom:8px;font-size:2rem;transition:left .1s}
+.ser{min-height:150px;max-height:190px;overflow-y:auto;color:#7dffc4}
+:focus-visible{outline:3px solid var(--nob);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== v2 additions: tracking, wiring, blocks, code lab ===== */
+#app.wide{max-width:1180px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--pan);border:2px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:12px;font-weight:700}
+.who .r{display:flex;gap:6px;flex-wrap:wrap}
+.help-on{background:#ffd43b!important;color:#12203a!important}
+.tag{display:inline-block;font-size:.75rem;font-weight:800;border-radius:99px;padding:2px 10px;background:var(--gold);color:#12203a;margin-left:6px;vertical-align:middle}
+.inp{font:inherit;color:var(--ink);background:var(--pan);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;width:100%}
+select.inp{width:auto}
+.frm{display:grid;gap:10px;max-width:460px}
+.frm label{font-weight:700}
+.kid{display:inline-block;margin:4px;border:2px solid var(--line);background:var(--pan);border-radius:12px;padding:6px 12px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:99;max-width:90vw}
+/* split layouts */
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.panel{background:var(--pan);border:2px solid var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.panel h3{margin:.1em 0 .4em;font-size:1.05rem}
+.res{list-style:none;padding:0;margin:6px 0}.res li{padding:6px 10px;border-radius:10px;margin:4px 0}
+.res li.ok{background:var(--ok)}.res li.no{background:var(--no)}.res li.wa{background:#fff1c2;color:#12203a}
+/* wiring */
+.wsvg{width:100%;height:auto;background:#eef3f8;border:2px solid var(--ink);border-radius:16px;touch-action:none;user-select:none}
+:root[data-theme="dark"] .wsvg{background:#1b2848}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wsvg{background:#1b2848}}
+.term{cursor:pointer}.term .hit{fill:transparent}.term:hover .dot,.term.sel .dot{fill:#ffc233;stroke:#12203a}
+.wire{fill:none;stroke-width:7;stroke-linecap:round;cursor:pointer}.wire:hover{stroke-width:10;opacity:.8}
+.wl{font:700 13px ui-monospace,Consolas,monospace;pointer-events:none}
+/* blocks */
+.blist{border-left:4px solid var(--line);margin:4px 0 4px 6px;padding:4px 0 4px 8px;min-height:20px}
+.blk{border-radius:10px;color:#fff;padding:6px 8px;margin:5px 0;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.blk select,.blk input{font:inherit;font-size:.9rem;border-radius:8px;border:0;padding:2px 6px;color:#12203a;background:#fff;max-width:170px}
+.blk .ctl{margin-left:auto;display:flex;gap:3px}
+.blk .ctl button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:6px;padding:0 8px;font-weight:800}
+.cblk{border-radius:12px;padding:6px 8px 8px;margin:5px 0;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.cblk .in{background:var(--pan);color:var(--ink);border-radius:8px;padding:2px 6px;margin:4px 0}
+.cblk .lbl{font-weight:800;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.addb{border:2px dashed var(--mute);background:transparent;border-radius:10px;padding:3px 12px;font-weight:700;color:var(--mute);font-size:.9rem}
+.hat{background:#475569;color:#fff;border-radius:12px 12px 4px 4px;padding:6px 12px;font-weight:800;margin-top:8px}
+.pal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.pal .sheet{background:var(--bg);border-radius:18px 18px 0 0;padding:14px;max-width:640px;width:100%;max-height:75vh;overflow:auto}
+.pal .blk{cursor:pointer;width:100%;text-align:left;border:0;font-size:1rem}
+.pal small{display:block;font-weight:400;opacity:.9}
+/* code lab */
+.ed{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--code)}
+.gut{font:15px/1.5 ui-monospace,Consolas,Menlo,monospace;color:#6b7fa8;text-align:right;padding:10px 6px;user-select:none;min-width:34px;white-space:pre}
+.gut .e{background:#d33f2b;color:#fff;border-radius:4px}
+textarea.code{flex:1;font:15px/1.5 ui-monospace,Consolas,Menlo,monospace;background:var(--code);color:var(--codeink);border:0;padding:10px;min-height:380px;resize:vertical;outline:none;white-space:pre;overflow:auto;tab-size:2}
+.err{background:#2a0f12;color:#ffb4a8;font:14px/1.5 ui-monospace,Consolas,monospace;border-radius:10px;padding:8px 12px;margin:8px 0;white-space:pre-wrap}
+.err.okc{background:#0d2a1c;color:#8ff0bf}
+/* sim */
+.sim .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.sim .xpb{width:96px;height:96px;border-radius:50%;border:6px solid var(--ink);background:var(--org);color:#fff;font-weight:800;touch-action:none;user-select:none;box-shadow:0 6px 0 var(--ink)}
+.sim .xpb.dn{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.led.dim{background:#8a7a2c}.led.burnt{background:#222;box-shadow:none}
+.sim .ser{min-height:120px;max-height:170px}
+.hint{background:#fff1c2;color:#12203a;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:.95rem}
+/* teacher */
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+.tbl th{position:sticky;top:0;background:var(--pan)}
+.tbl tr.clk{cursor:pointer}.tbl tr.clk:hover{background:var(--bg)}
+.tw{overflow-x:auto;background:var(--pan);border:2px solid var(--ink);border-radius:14px;padding:6px}
+.heat{display:inline-block;min-width:26px;text-align:center;border-radius:6px;padding:1px 4px;font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.kpi div{background:var(--pan);border:2px solid var(--line);border-radius:12px;padding:8px 12px}.kpi b{display:block;font-size:1.5rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var U=[
+{n:'Input, Output & Parts',e:'🔌',c:'#2563eb',g:'<p><b>Input</b> = Arduino listens (button, ultrasonic sensor).<br><span class="km">ការបញ្ចូល៖ Arduino ស្តាប់ ឬទទួលព័ត៌មាន</span></p><p><b>Output</b> = Arduino acts (LED, servo, messages).<br><span class="km">ការបញ្ចេញ៖ Arduino ធ្វើសកម្មភាព</span></p><p><b>Arduino Uno</b> is the brain. <span class="km">ខួរក្បាលរបស់រ៉ូបូត</span> · <b>Resistor</b> controls the current. <span class="km">គ្រប់គ្រងចរន្ត</span> · <b>LED</b>: long leg = +. <span class="km">ជើងវែង = +</span> · <b>Servo</b> turns 0°–180°. <span class="km">បង្វិល 0°–180°</span></p><p>Our project: press the button → Arduino reads pin 2 → servo lifts the door → ultrasonic checks the doorway.</p>',acts:[
+{id:'a1',n:'Input or Output?',e:'↔️',ins:'Is it an input (listens) or an output (acts)?',bins:['Input','Output'],items:[
+{q:'Push button',a:0,w:'A button sends information in: Arduino listens to a person.'},{q:'LED',a:1,w:'An LED shows light: Arduino acts.'},{q:'Ultrasonic sensor',a:0,w:'It measures distance and sends the reading in.'},{q:'Servo motor',a:1,w:'It turns the door: Arduino acts.'},{q:'Your eyes and ears',a:0,w:'Eyes and ears take information in.'},{q:'Your hands and mouth',a:1,w:'Hands and mouth do things: output.'},{q:'A message on the Serial Monitor',a:1,w:'Arduino talks back to us: output.'},{q:'A distance reading of 35 cm',a:0,w:'A reading comes from a sensor: input.'}]},
+{id:'a2',n:'Meet the Parts',e:'🧩',ins:'Choose the right part.',items:[
+{q:'Which part is the brain of the robot?',o:['Arduino Uno','Resistor','Servo motor','Push button'],w:'The Arduino Uno is the controller.'},
+{q:'Which part turns from 0° to 180° to move the door?',o:['Servo motor','LED','Ultrasonic sensor','Resistor'],w:'The servo is our door.'},
+{q:'Which part measures distance?',o:['Ultrasonic sensor','Push button','Servo motor','LED'],w:'The ultrasonic sensor is an input.'},
+{q:'How do you find the + leg of an LED?',o:['It is the long leg','It is the short leg','It is the bent leg','Both legs are +'],w:'Long leg = +.'},
+{q:'What does a resistor do?',o:['Controls the current','Measures distance','Turns the door','Makes sound'],w:'It controls the current, protecting the LED.'},
+{q:'In the lesson diagrams, which colours are right?',o:['Button = blue (input), LED = orange (output)','Button = orange, LED = blue','Servo = blue, Ultrasonic = orange','LED = blue, Servo = blue'],w:'Blue = input, orange = output.'}]},
+{id:'a3',n:'Be the Arduino',e:'🧑‍💻',ins:'Follow the program card like the Chip.',items:[
+{q:'The button is NOT PRESSED. What does the Chip do?',c:'IF button = PRESSED\n  LED ON\n  Gate OPEN\n  Say “Door open”\nELSE\n  LED OFF\n  Gate CLOSED\n  Say “Door closed”',o:['LED OFF, gate CLOSED, say “Door closed”','LED ON, gate OPEN, say “Door open”','LED ON, gate CLOSED, say “Door closed”','LED OFF, gate OPEN, say “Door open”'],w:'Not pressed means the ELSE part runs.'},
+{q:'The button is PRESSED. What does the Chip do?',c:'IF button = PRESSED\n  LED ON\n  Gate OPEN\n  Say “Door open”\nELSE\n  LED OFF\n  Gate CLOSED\n  Say “Door closed”',o:['LED ON, gate OPEN, say “Door open”','LED OFF, gate CLOSED, say “Door closed”','LED ON, gate CLOSED, say “Door open”','LED OFF, gate OPEN, say “Door closed”'],w:'Pressed means the IF part runs.'},
+{q:'Which role writes on the board what the Chip says?',o:['Serial Monitor','LED','Gate','Button'],w:'The Serial Monitor shows Arduino’s messages.'},
+{q:'Which role holds up PRESSED or NOT PRESSED?',o:['Button','LED','Gate','Chip'],w:'The button is the input.'},
+{q:'Which role is the Arduino’s brain, following the card?',o:['Chip','Button','LED','Gate'],w:'The Chip does the thinking.'},
+{q:'In the game, what does “arms up” mean for the Gate?',o:['OPEN','CLOSED','LED ON','PRESSED'],w:'Arms up = OPEN, arms down = CLOSED.'}]},
+{id:'a4',n:'Word Wall',e:'🧱',ins:'Match each word with its meaning.',items:[{t:'match',pairs:[['input','Arduino listens · ការបញ្ចូល'],['output','Arduino acts · ការបញ្ចេញ'],['button','Press it to send a signal · ប៊ូតុង'],['Serial Monitor','Window that shows Arduino’s messages · ផ្ទាំងបង្ហាញសារ'],['debug','Find and fix a mistake · រក និងកែកំហុស']],w:'Great! Draw a small picture next to each word in your notebook.'}]}]},
+{n:'Button, Wiring & Serial',e:'🔘',c:'#e8590c',g:'<p>Not pressed = <b>HIGH (1)</b>: a pull-up resistor keeps pin 2 at 5V.<br><span class="km">រេស៊ីស្តង់ pull-up រក្សា pin 2 នៅ 5V។</span></p><p>Pressed = <b>LOW (0)</b>: the button connects pin 2 to GND.<br><span class="km">ប៊ូតុងភ្ជាប់ pin 2 ទៅ GND។ ចុច = LOW។</span></p><p>Wiring: button → pin 2 and GND (opposite corners) · LED long leg → pin 13 through 220 Ω, short leg → GND · servo orange → 9, red → 5V, brown → GND.</p><p><code>void setup()</code> runs once. <span class="km">ដំណើរការ តែម្តងគត់</span> · <code>void loop()</code> runs again and again. <span class="km">ដំណើរការ ម្តងហើយម្តងទៀត</span></p><p><code>Serial.println("Hi");</code> prints one line on the Serial Monitor. <span class="km">បង្ហាញសារមួយបន្ទាត់</span></p>',acts:[
+{id:'b1',n:'Pressed = ?',e:'🔘',ins:'Think HIGH and LOW.',items:[
+{q:'The button is NOT pressed. What does pin 2 read?',o:['HIGH (1)','LOW (0)','Half voltage','Nothing'],w:'The pull-up resistor keeps pin 2 at 5V.'},
+{q:'The button IS pressed. What does pin 2 read?',o:['LOW (0)','HIGH (1)','Half voltage','Nothing'],w:'Pressed = LOW.'},
+{q:'Why is pressed = LOW?',o:['The button connects pin 2 to GND','The button sends 5V to pin 2','The LED turns off','The servo moves'],w:'Connecting to GND pulls the pin down to 0.'},
+{q:'What does the pull-up resistor do?',o:['Keeps pin 2 at 5V when nothing is pressed','Makes the LED brighter','Measures distance','Turns the servo'],w:'It gives pin 2 a steady HIGH.'},
+{q:'Which line checks if the button is pressed?',o:['if (digitalRead(2) == LOW)','if (digitalRead(2) == HIGH)','if (digitalWrite(2) == LOW)','if (pinMode(2) == LOW)'],w:'Read the pin, and pressed = LOW.'},
+{q:'Why do we need no extra resistor for the button?',o:['INPUT_PULLUP uses a resistor inside the Arduino','Buttons never need resistors','The LED resistor does it','The servo does it'],w:'INPUT_PULLUP turns on the inside resistor.'}]},
+{id:'b2',n:'Wire It Right',e:'🔧',ins:'Choose the correct connection.',items:[
+{q:'Button: one leg goes to Pin 2. Where does the leg on the opposite corner go?',o:['GND','5V','Pin 13','Pin 9'],w:'Pin 2 on one side, GND on the other.'},
+{q:'Why use button legs on opposite corners?',o:['Legs on the same side are already joined inside','Opposite corners look neater','It makes the LED brighter','The servo needs it'],w:'Same-side legs are already connected.'},
+{q:'The LED long leg (+) connects to…',o:['Pin 13 (through a 220 Ω resistor)','GND','Pin 2','5V directly'],w:'Pin 13 powers the LED.'},
+{q:'The LED short leg (−) connects to…',o:['GND','Pin 13','5V','Pin 9'],w:'Short leg (−) goes to GND.'},
+{q:'The servo orange wire (signal) goes to…',o:['Pin 9','5V','GND','Pin 2'],w:'Orange → Pin 9.'},
+{q:'The servo red wire goes to…',o:['5V','GND','Pin 9','Pin 13'],w:'Red → 5V.'},
+{q:'The servo brown wire goes to…',o:['GND','5V','Pin 9','Pin 6'],w:'Brown → GND.'},
+{q:'Ultrasonic sensor: where do Trig and Echo go?',o:['Trig → Pin 6, Echo → Pin 7','Trig → Pin 7, Echo → Pin 6','Trig → 5V, Echo → GND','Trig → Pin 9, Echo → Pin 13'],w:'Trig → 6, Echo → 7, VCC → 5V, GND → GND.'}]},
+{id:'b3',n:'Setup or Loop?',e:'🔁',ins:'Does this line go in setup() or loop()?',bins:['setup() · once','loop() · forever'],items:[
+{q:'pinMode(2, INPUT_PULLUP);',a:0,w:'Pin modes are set once when Arduino starts.'},{q:'Serial.begin(9600);',a:0,w:'Start Serial once.'},{q:'pinMode(13, OUTPUT);',a:0,w:'Get ready once.'},{q:'if (digitalRead(2) == LOW)',a:1,w:'We keep checking the button.'},{q:'digitalWrite(13, HIGH);',a:1,w:'The LED changes while the program runs.'},{q:'delay(100);',a:1,w:'It slows each loop so the screen is readable.'},{q:'Serial.println("Pressed");',a:1,w:'Messages repeat while the loop runs.'},{q:'gate.attach(9);',a:0,w:'Attach the servo once in setup().'}]},
+{id:'b4',n:'Build the Code',e:'🧱',ins:'Tap the lines in order (same order as the lesson).',items:[
+{t:'ord',q:'Build void setup() for the button and LED.',a:['void setup() {','  pinMode(2, INPUT_PULLUP);','  pinMode(13, OUTPUT);','  Serial.begin(9600);','}'],w:'Pins first, then start Serial.'},
+{t:'ord',q:'Build the if / else inside loop().',a:['if (digitalRead(2) == LOW) {','  digitalWrite(13, HIGH);','  Serial.println("Pressed");','} else {','  digitalWrite(13, LOW);','  Serial.println("Not pressed");','}'],w:'if = pressed, else = not pressed.'},
+{t:'ord',q:'Build the readCM() function.',a:['long readCM() {','  digitalWrite(6, LOW);','  delayMicroseconds(2);','  digitalWrite(6, HIGH);','  delayMicroseconds(10);','  digitalWrite(6, LOW);','  return pulseIn(7, HIGH) / 58;','}'],w:'Send a short shout, then time the echo and divide by 58.'}]},
+{id:'b5',n:'Bug Hunt',e:'🐞',ins:'Tap the line that has the bug.',items:[
+{code:['void setup() {','  pinMode(2, INPUT);','  pinMode(13, OUTPUT);','  Serial.begin(9600);','}'],x:1,w:'The button needs INPUT_PULLUP.'},
+{code:['void loop() {','  if (digitalRead(2) == HIGH) {','    digitalWrite(13, HIGH);','  }','}'],x:1,w:'Pressed = LOW, so check == LOW.'},
+{code:['if (digitalRead(2) == LOW) {','  digitalWrite(13, ON);','}'],x:1,w:'Use HIGH or LOW, not ON.'},
+{code:['void loop() {','  if (digitalRead(2) = LOW) {','    digitalWrite(13, HIGH);','  }','}'],x:1,w:'= stores a value; == compares.'},
+{code:['gate.attach(9);','gate.write(90);','Serial.println("Door OPEN")'],x:2,w:'Every instruction ends with a semicolon.'},
+{code:['#include <Servo.h>','Servo gate;','void setup() {','  gate.attach(2);','}'],x:3,w:'The servo signal is on pin 9. Pin 2 is the button.'}]},
+{id:'b6',n:'Serial Detective',e:'🕵️',ins:'Predict what Arduino does.',items:[
+{q:'What does the Serial Monitor show?',c:'Serial.print("Hi ");\nSerial.println("there");',o:['Hi there (one line)','Hi (line 1) and there (line 2)','there','Nothing'],w:'print stays on the same line; println then starts a new line.'},
+{q:'The button is held down. What appears?',c:'void loop() {\n  if (digitalRead(2) == LOW) {\n    Serial.println("Pressed");\n  }\n  delay(100);\n}',o:['Pressed again and again','Pressed just once','Not pressed','Nothing'],w:'loop() repeats forever, so the message repeats.'},
+{q:'Why is delay(100) in the code?',o:['So the screen is readable','To make the LED brighter','To open the gate','To start Serial'],w:'Wait 0.1 s so text does not rush past.'},
+{q:'What does Serial.begin(9600) do?',o:['Starts talking to the computer at speed 9600','Sets pin 9600 as output','Waits 9600 ms','Moves the servo 9600°'],w:'It opens the line to the Serial Monitor.'},
+{q:'The Serial Monitor never says “Pressed”. What do you check first?',o:['The button wiring','The LED','The servo','The USB cable colour'],w:'Bug hunting: check the button wiring, not the LED.'},
+{q:'If cm is 35, what does the Serial Monitor show?',c:'Serial.print("Distance: ");\nSerial.print(cm);\nSerial.println(" cm");',o:['Distance: 35 cm','Distance: cm 35','35 cm Distance:','Distance:35cm'],w:'The three prints join on one line.'}]}]},
+{n:'Gate, Distance & Toggle',e:'🐔',c:'#12915a',g:'<p><code>gate.write(90)</code> opens the door, <code>gate.write(0)</code> closes it. <span class="km">90° → ទ្វារ បើក · 0° → ទ្វារ បិទ</span></p><p>Servo code needs <code>#include &lt;Servo.h&gt;</code>, <code>Servo gate;</code> and <code>gate.attach(9);</code>.</p><p>The ultrasonic sensor sends a “shout” and times the echo. Distance = time ÷ 58 (cm). <span class="km">ប្តូររយៈពេលទៅជា cm</span></p><p>Toggle: remember the last button state and act only on a new press (HIGH → LOW). <span class="km">ធ្វើតែពេលចុចថ្មី (HIGH → LOW)</span></p>',acts:[
+{id:'c1',n:'Gate Code',e:'🚪',ins:'Choose the correct servo code.',items:[
+{q:'Which line adds the servo library?',o:['#include <Servo.h>','Servo gate;','gate.attach(9);','import Servo'],w:'The library is ready-made servo code.'},
+{q:'What does Servo gate; do?',o:['Makes a servo and names it gate','Moves the gate to 90°','Adds the library','Connects pin 9'],w:'It creates a servo called gate.'},
+{q:'What does gate.attach(9); mean?',o:['The gate servo is on pin 9','Turn the arm 9 degrees','Wait 9 seconds','Print 9'],w:'It tells Arduino which pin the servo uses.'},
+{q:'Which line opens the door?',o:['gate.write(90);','gate.write(0);','gate.attach(90);','gate.open();'],w:'90° → door open.'},
+{q:'The button is not pressed. Which angle does the servo go to?',o:['0° (closed)','90° (open)','180°','9°'],w:'Not pressed → gate.write(0).'},
+{q:'Where should gate.attach(9); go?',o:['In setup()','In loop()','Before #include','After delay(100)'],w:'Attach once, when Arduino starts.'}]},
+{id:'c2',n:'Distance Lab',e:'📏',ins:'Answer about the ultrasonic sensor.',items:[
+{q:'What does the Trig pin send?',o:['A very short sound, like a shout','A beam of light','Electricity to the LED','A radio message'],w:'Trig shouts; Echo listens.'},
+{q:'What does pulseIn(7, HIGH) measure?',o:['How long the echo takes to come back','The voltage of pin 7','The angle of the servo','How long the button is pressed'],w:'It times the echo.'},
+{q:'Why do we divide by 58?',o:['To change time into centimetres (sound goes there and back)','To slow the loop','To count 58 buttons','To set the speed'],w:'The sound travels to the object and back.'},
+{q:'pulseIn returns 1740 µs. What is the distance?',o:['30 cm','58 cm','1740 cm','3 cm'],w:'1740 ÷ 58 = 30 cm.'},
+{q:'Safety challenge: when must the door NOT close?',o:['When a chicken is closer than 20 cm','When something is farther than 20 cm','When the LED is off','When Serial is open'],w:'Under 20 cm means a chicken is in the doorway.'},
+{q:'What does long cm = readCM(); do?',o:['Saves the distance in a box named cm','Prints cm','Moves the servo','Starts Serial'],w:'The function gives back a number, saved in cm.'}]},
+{id:'c3',n:'Toggle Trick',e:'🔀',ins:'Answer about the one-press toggle code.',items:[
+{q:'What does bool doorOpen = false; remember?',o:['Whether the door is open (starts as no)','The button pin','The servo angle','The distance'],w:'A memory box that starts as “not open”.'},
+{q:'What does lastState remember?',o:['The button reading from the last loop','The last Serial message','The last servo angle','The last distance'],w:'HIGH = not pressed last time.'},
+{q:'Which condition means a NEW press?',o:['now == LOW && lastState == HIGH','now == HIGH && lastState == LOW','now == LOW || lastState == HIGH','now == lastState'],w:'Pressed now AND not pressed before.'},
+{q:'What does doorOpen = !doorOpen; do?',o:['Flips it: open ↔ closed','Sets it to false','Sets it to true','Prints it'],w:'! means NOT.'},
+{q:'What does gate.write(doorOpen ? 90 : 0); mean?',o:['If open use 90, else use 0','Always write 90','Write 90 then 0','Write doorOpen'],w:'A short if/else.'},
+{q:'Without lastState, holding the button would…',o:['Flip the door many times per second','Do nothing','Open the door once','Turn the LED off'],w:'The loop runs very fast, so it would flip again and again.'},
+{q:'What does delay(50) help stop?',o:['Bouncing: one press counted many times','The servo overheating','The USB disconnecting','LED flicker'],w:'Switches bounce for a moment.'}]},
+{id:'c4',n:'Real Arduino',e:'🛠️',ins:'Work safely and as a team.',items:[
+{t:'ord',q:'Put the steps in order.',a:['It works in Tinkercad first','Copy the wiring exactly','Teacher checks before USB','Upload, test, open the Serial Monitor'],w:'Teacher checks before the USB goes in.'},
+{q:'Who builds the circuit?',o:['Wirer','Coder','Checker','Recorder'],w:'The Wirer builds the circuit.'},
+{q:'Who uploads and fixes the code?',o:['Coder','Wirer','Checker','Recorder'],w:'The Coder uploads and fixes code.'},
+{q:'Who compares the real circuit with Tinkercad?',o:['Checker','Wirer','Coder','Recorder'],w:'The Checker compares with Tinkercad.'},
+{q:'Who films a short video?',o:['Recorder','Wirer','Coder','Checker'],w:'The Recorder films the demo.'},
+{q:'What must you do before changing any wire?',o:['Unplug the USB','Press the button','Open the Serial Monitor','Add delay(100)'],w:'Safety: unplug the USB first.'}]}]}];
+U.forEach(function(u){u.acts.forEach(function(a){a.items.forEach(function(it){it.ins=a.ins;if(a.bins){it.o=a.bins;it.fix=1}})})});
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sh(a){return a.slice().sort(function(){return Math.random()-.5})}
+var S={xp:0,st:{},sp:0,km:1};try{var sv=JSON.parse(localStorage.getItem('coop')||'null');if(sv)S=sv}catch(e){}
+function save(){try{localStorage.setItem('coop',JSON.stringify(S))}catch(e){}}
+var app=$('app'),P=null,tm=null,LAB=null;
+function stop(){if(tm){clearInterval(tm);tm=null}document.onkeydown=null;document.onkeyup=null;LAB=null}
+function kmc(){document.body.className=S.km?'':'nokm'}
+function ustars(u){return u.acts.reduce(function(n,a){return n+(S.st[a.id]||0)},0)}
+function home(){stop();kmc();var tot=0;U.forEach(function(u){tot+=u.acts.length*3});
+  var h='<div class="top"><span></span><button class="b sm" id="kb">ខ្មែរ: '+(S.km?'on':'off')+'</button></div><h1>🐔 Coop Door Quest</h1><p class="sub">Lesson 1: Buttons &amp; Serial Monitor. Learn it, wire it, code it, test it!<br><span class="km">មេរៀនទី ១៖ ប៊ូតុង និង Serial Monitor</span></p><b>XP '+S.xp+' · Level '+(1+Math.floor(S.xp/100))+'</b><div class="bar"><i style="width:'+(S.xp%100)+'%"></i></div>';
+  U.forEach(function(u,i){h+='<button class="card-b" style="--c:'+u.c+'" data-u="'+i+'"><span class="e">'+u.e+'</span><b>'+u.n+'</b><small>'+ustars(u)+' / '+u.acts.length*3+' stars</small></button>'});
+  h+='<button class="card-b" style="--c:#7c3aed" id="lb"><span class="e">🧪</span><b>Chicken Door Lab</b><small>Test the code in a virtual coop. No score.</small></button><button class="card-b" style="--c:#d9480f" id="sp"><span class="e">⏱</span><b>Speed Round</b><small>60 seconds, all topics. Best: '+S.sp+'</small></button>';
+  app.innerHTML=h;$('kb').onclick=function(){S.km=S.km?0:1;save();home()};$('lb').onclick=lab;$('sp').onclick=speed;
+  Array.prototype.forEach.call(app.querySelectorAll('[data-u]'),function(b){b.onclick=function(){unit(+b.dataset.u)}})}
+function unit(i){stop();var u=U[i],h='<div class="top"><button class="b sm" id="hm">⬅ Home</button><span>'+u.e+' '+u.n+'</span></div><details open><summary>📘 Quick guide</summary>'+u.g+'</details><h2>Games &amp; exercises</h2><div class="grid">';
+  u.acts.forEach(function(a,k){var s=S.st[a.id]||0;h+='<button class="act" style="--c:'+u.c+'" data-a="'+k+'"><b>'+a.e+' '+a.n+'</b><small>'+esc(a.ins)+'</small><span class="st">'+'⭐'.repeat(s)+'☆'.repeat(3-s)+'</span></button>'});
+  app.innerHTML=h+'</div>';$('hm').onclick=home;Array.prototype.forEach.call(app.querySelectorAll('.act'),function(b){b.onclick=function(){play(i,+b.dataset.a)}})}
+function hearts(){return '❤️'.repeat(P.h)+'🖤'.repeat(3-P.h)}
+function play(ui,ai){stop();var u=U[ui],A=u.acts[ai];P={ui:ui,ai:ai,A:A,u:u,items:sh(A.items).slice(0,8),i:0,h:3,ok:0,lock:false};item()}
+function code(it){return it.c?'<pre class="code">'+esc(it.c)+'</pre>':''}
+function item(){var A=P.A,it=P.items[P.i],t=it.t||(it.code?'err':'mc');P.lock=false;
+  var h='<div class="top"><button class="b sm" id="hm">⬅ Back</button><span>'+(P.i+1)+' / '+P.items.length+'</span><span id="hr">'+hearts()+'</span></div><div class="ins" style="--c:'+P.u.c+'">'+esc(A.ins)+'</div><div class="card">';
+  if(t==='mc')h+=(it.q?'<p class="q">'+esc(it.q)+'</p>':'')+code(it)+'</div><div class="opts" id="op"></div>';
+  else if(t==='ord')h+='<p class="q">'+esc(it.q)+'</p><pre class="code" id="bt" style="min-height:52px"></pre><div id="tl"></div><button class="b sm" id="un">⌫ Undo</button> <button class="b go sm" id="ck">Check</button></div>';
+  else if(t==='err')h+='<p class="q">Which line has the bug?</p><div id="tk"></div></div>';
+  else h+='<p class="q">Tap a word, then tap its meaning.</p><div class="cols"><div id="ml"></div><div id="mr"></div></div></div>';
+  app.innerHTML=h+'<div id="fb"></div>';$('hm').onclick=function(){unit(P.ui)};
+  if(t==='mc'){var c=it.o[it.a||0];(it.fix?it.o.slice():sh(it.o)).forEach(function(o){var b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=function(){if(P.lock)return;lastPick=o;b.classList.add(o===c?'ok':'no');Array.prototype.forEach.call($('op').children,function(x){x.disabled=true;if(x.textContent===c)x.classList.add('ok')});ans(o===c,c)};$('op').appendChild(b)})}
+  else if(t==='ord'){var bt=[],bs=[];sh(it.a).forEach(function(l){var b=document.createElement('button');b.className='ln';b.textContent=l;b.onclick=function(){if(P.lock)return;b.disabled=true;bt.push(l);bs.push(b);$('bt').textContent=bt.join('\n')};$('tl').appendChild(b)});
+    $('un').onclick=function(){if(P.lock||!bt.length)return;bt.pop();bs.pop().disabled=false;$('bt').textContent=bt.join('\n')};
+    $('ck').onclick=function(){if(P.lock||bt.length<it.a.length)return;lastPick=bt.join(' | ').slice(0,80);ans(bt.join('\n')===it.a.join('\n'),it.a.join('\n'))}}
+  else if(t==='err')it.code.forEach(function(l,i){var b=document.createElement('button');b.className='ln keep';b.textContent=l;b.onclick=function(){if(P.lock)return;lastPick=l.trim();var ok=i===it.x;b.classList.add(ok?'ok':'no');if(!ok)$('tk').children[it.x].classList.add('ok');Array.prototype.forEach.call($('tk').children,function(x){x.disabled=true});ans(ok,it.code[it.x].trim())};$('tk').appendChild(b)});
+  else{var L=sh(it.pairs),R=sh(it.pairs),sel=null,done=0;
+    L.forEach(function(p){var b=document.createElement('button');b.className='m';b.textContent=p[0];b.onclick=function(){pk(b,'l',p)};$('ml').appendChild(b)});
+    R.forEach(function(p){var b=document.createElement('button');b.className='m';b.textContent=p[1];b.onclick=function(){pk(b,'r',p)};$('mr').appendChild(b)});
+    function pk(b,s,p){if(P.lock||b.disabled)return;if(!sel||sel.s===s){if(sel)sel.b.classList.remove('on');sel={s:s,b:b,p:p};b.classList.add('on');return}
+      var a=sel.b;a.classList.remove('on');if(sel.p===p){[a,b].forEach(function(x){x.classList.add('ok');x.disabled=true});if(++done===it.pairs.length)ans(true,'')}
+      else{P.h--;track('q',P.A.id,'Match: '+sel.p[0],0,p[1]);$('hr').textContent=hearts();[a,b].forEach(function(x){x.classList.add('no')});setTimeout(function(){[a,b].forEach(function(x){x.classList.remove('no')})},450);if(P.h<=0)return finish()}sel=null}}}
+function ans(ok,a){var it=P.items[P.i];P.lock=true;if(ok){P.ok++;S.xp+=10}else P.h--;save();$('hr').textContent=hearts();
+  $('fb').innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'✅ Correct!':'❌ Not quite.')+'</b> '+(ok?'':(a.indexOf('\n')>-1?'Correct order:<pre class="code">'+esc(a)+'</pre>':'Answer: <b>'+esc(a)+'</b>. '))+esc(it.w)+'</div><button class="b go" id="nx">'+(P.h<=0||P.i+1>=P.items.length?'See result':'Next ▶')+'</button>';
+  $('nx').onclick=nx;$('nx').focus();document.onkeydown=function(e){if(e.key==='Enter'&&P.lock){e.preventDefault();nx()}}}
+function nx(){document.onkeydown=null;P.i++;if(P.h<=0||P.i>=P.items.length)finish();else item()}
+function finish(){var s=Math.max(0,P.h);if(s>(S.st[P.A.id]||0)){S.st[P.A.id]=s;save()}var nxt=P.u.acts[P.ai+1];
+  app.innerHTML='<div class="center"><p class="sub">'+esc(P.A.n)+'</p><p class="big">'+(s?'⭐'.repeat(s):'💤')+'</p><h2>'+(s?(s===3?'Perfect!':'Well done!'):'Out of hearts')+'</h2><p>'+P.ok+' / '+P.items.length+' correct'+(s?'':'. Read the quick guide and try again!')+'</p><p><button class="b go" id="ag">↻ Try again</button> '+(nxt&&s?'<button class="b" id="nn">Next ▶</button> ':'')+'<button class="b" id="un">Back to unit</button></p></div>';
+  $('ag').onclick=function(){play(P.ui,P.ai)};if($('nn'))$('nn').onclick=function(){play(P.ui,P.ai+1)};$('un').onclick=function(){unit(P.ui)}}
+function speed(){stop();var pool=[];U.forEach(function(u){u.acts.forEach(function(a){a.items.forEach(function(it){if(!it.t&&!it.code)pool.push(it)})})});
+  var q=sh(pool),i=0,sc=0,st=0,end=Date.now()+60000,lock=false,over=false;
+  app.innerHTML='<div class="top"><button class="b sm" id="hm">⬅ Home</button><span id="hud"></span></div><div class="tmr" style="--c:#d9480f"><i id="tb"></i></div><div class="ins" id="si" style="--c:#d9480f"></div><div class="card" id="sq"></div><div class="opts" id="op"></div><div id="fb"></div>';$('hm').onclick=home;
+  function hud(){$('hud').textContent='Score '+sc+' · 🔥 '+st}
+  function nq(){lock=false;$('fb').innerHTML='';if(i>=q.length){q=sh(pool);i=0}var it=q[i++],c=it.o[it.a||0];$('si').textContent=it.ins;$('sq').innerHTML='<p class="q">'+esc(it.q)+'</p>'+code(it);$('op').innerHTML='';
+    (it.fix?it.o.slice():sh(it.o)).forEach(function(o){var b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=function(){if(lock||over)return;lock=true;var ok=o===c;b.classList.add(ok?'ok':'no');Array.prototype.forEach.call($('op').children,function(x){x.disabled=true;if(x.textContent===c)x.classList.add('ok')});
+      if(ok){sc+=10+Math.min(st,5)*2;st++}else{st=0;$('fb').innerHTML='<div class="fb no">'+esc(it.w)+'</div>'}hud();setTimeout(function(){if(!over)nq()},ok?350:1700)};$('op').appendChild(b)})}
+  hud();nq();tm=setInterval(function(){var l=end-Date.now();$('tb').style.width=Math.max(0,l/600)+'%';if(l<=0){over=true;stop();var nb=sc>S.sp;if(nb)S.sp=sc;S.xp+=Math.floor(sc/5);save();track('speed','speed',sc,1,'');
+    app.innerHTML='<div class="center"><p class="sub">Speed Round</p><p class="big">'+sc+' pts</p><h2>'+(nb?'🏆 New best score!':'Best: '+S.sp)+'</h2><p><button class="b go" id="ag">↻ Again</button> <button class="b" id="hm2">Home</button></p></div>';$('ag').onclick=speed;$('hm2').onclick=home}},150)}
+var V={A:{n:'A · Button + LED',m:'Hold the button. Watch pin 2 and the LED. Which value means pressed?',L:['void loop() {','  if (digitalRead(2) == LOW) {','    digitalWrite(13, HIGH);','    Serial.println("Pressed");','  } else {','    digitalWrite(13, LOW);','    Serial.println("Not pressed");','  }','  delay(100);','}'],I:[1,2,3],E:[4,5,6]},
+B:{n:'B · Add the gate',m:'Press and release. Does the gate open at 90° and close at 0°?',L:['void loop() {','  if (digitalRead(2) == LOW) {','    gate.write(90);','    digitalWrite(13, HIGH);','    Serial.println("Door OPEN");','  } else {','    gate.write(0);','    digitalWrite(13, LOW);','    Serial.println("Door CLOSED");','  }','  delay(100);','}'],I:[1,2,3,4],E:[5,6,7,8]},
+C:{n:'C · Distance + safety',m:'Move the chicken closer than 20 cm, then release the button. What happens? (Safety challenge idea, not on the slide.)',L:['long cm = readCM();','Serial.print("Distance: ");','Serial.print(cm);','Serial.println(" cm");','if (digitalRead(2) == LOW || cm < 20) {','  gate.write(90);  // open','} else {','  gate.write(0);   // closed','}'],I:[4,5],E:[6,7]},
+T:{n:'Extension · Toggle',m:'Press once to open, press again to close. Hold the button down: does it keep flipping?',L:['int now = digitalRead(2);','if (now == LOW && lastState == HIGH) {','  doorOpen = !doorOpen;','  gate.write(doorOpen ? 90 : 0);','  Serial.println(doorOpen ? "OPEN" : "CLOSED");','  delay(50);','}','lastState = now;'],I:[2,3,4,5],E:[]}};
+function lab(){stop();var s={v:'A',p:false,cm:60,open:0,last:1,log:[],hit:0};LAB=s;
+  app.innerHTML='<div class="top"><button class="b sm" id="hm">⬅ Home</button><span>🧪 Chicken Door Lab</span></div><div class="chips" id="vc"></div><p class="ins" style="--c:#7c3aed" id="ms"></p><div class="lab"><div class="scene"><div class="door"><i class="arm" id="arm"></i><span class="hen" id="hen">🐔</span></div><button id="pb" aria-label="Hold to press the button">HOLD ME<br>(or Space)</button><div>Pin 2: <span class="pin" id="p2"></span> &nbsp; LED <span class="led" id="led" style="display:inline-block;vertical-align:middle"></span></div><label id="sl" style="width:100%">Chicken distance: <b id="dv"></b> cm<input type="range" id="ds" min="5" max="100" value="60" style="width:100%"></label></div><div><div class="ser" id="ser" aria-live="off"></div><pre class="code" id="cd"></pre></div></div>';
+  $('hm').onclick=home;var pb=$('pb');
+  function dn(){s.p=true;pb.classList.add('dn')}function up(){s.p=false;pb.classList.remove('dn')}
+  pb.onpointerdown=function(e){e.preventDefault();dn()};['pointerup','pointerleave','pointercancel'].forEach(function(ev){pb['on'+ev]=up});
+  document.onkeydown=function(e){if(e.key===' '){e.preventDefault();dn()}};document.onkeyup=function(e){if(e.key===' ')up()};
+  $('ds').oninput=function(){s.cm=+this.value;draw()};
+  function chips(){$('vc').innerHTML=Object.keys(V).map(function(k){return '<button class="chip" data-k="'+k+'" aria-pressed="'+(s.v===k)+'">'+V[k].n+'</button>'}).join('');Array.prototype.forEach.call($('vc').children,function(b){b.onclick=function(){s.v=b.dataset.k;s.open=0;s.last=1;s.log=[];chips();draw()}})}
+  function say(t){s.log.push(t);if(s.log.length>60)s.log.shift()}
+  function tick(){var v=s.v,p=s.p,g=0,on=p,act=p?'I':'E';
+    if(v==='A')say(p?'Pressed':'Not pressed');
+    else if(v==='B'){g=p;say(p?'Door OPEN':'Door CLOSED')}
+    else if(v==='C'){say('Distance: '+s.cm+' cm');var hold=!p&&s.cm<20;g=p||hold;act=g?'I':'E';say(g?(hold?'Chicken in the doorway! Door stays OPEN':'Door OPEN'):'Door CLOSED')}
+    else{var now=p?0:1;s.hit=0;if(now===0&&s.last===1){s.open=!s.open;s.hit=1;say(s.open?'OPEN':'CLOSED')}s.last=now;g=s.open;on=s.open;act=s.hit?'I':'E'}
+    s.g=g;s.on=on;s.act=act;draw()}
+  function draw(){var v=V[s.v];$('ms').textContent=v.m;$('sl').style.display=s.v==='C'?'block':'none';$('dv').textContent=s.cm;
+    var p2=$('p2'),lo=s.p;p2.textContent=lo?'LOW (0)':'HIGH (1)';p2.className='pin'+(lo?' lo':'');
+    $('led').className='led'+(s.v!=='T'&&s.p?' on':'');
+    $('arm').style.transform='rotate('+(s.g?-90:0)+'deg)';$('hen').style.left=(18+s.cm*0.7)+'%';$('hen').style.opacity=s.v==='C'?1:.35;
+    var ser=$('ser');ser.textContent=s.log.slice(-40).join('\n');ser.scrollTop=ser.scrollHeight;
+    var ac=s.act==='I'?v.I:v.E;$('cd').innerHTML=v.L.map(function(l,i){var hi=ac&&ac.indexOf(i)>-1;return '<span style="'+(hi?'background:#ffc23355;display:block':'display:block')+'">'+esc(l)+' </span>'}).join('')}
+  chips();s.act='E';draw();tm=setInterval(function(){if(!LAB)return;if(s.v==='T'){tick()}else{s.c=(s.c||0)+1;if(s.c%3===0)tick();else{s.act=s.p?'I':'E';if(s.v!=='C'||true){s.g=s.v==='A'?0:(s.v==='B'?s.p:(s.p||s.cm<20));s.on=s.p}draw()}}},100)}
+</script>
+<script>
+/* ===== Virtual Arduino: compile a small Arduino C++ subset and run it ===== */
+var HW={btn:2,led:13,servo:9,trig:6,echo:7};
+var CHAL_SERVO=3; /* Smart door challenge servo pin (from the G10-12 deck). Change to 9 if your deck uses pin 9. */
+var KNOWN='pinMode digitalWrite digitalRead analogRead analogWrite delay delayMicroseconds millis micros pulseIn Serial HIGH LOW INPUT OUTPUT INPUT_PULLUP true false void setup loop int long bool boolean float double byte char unsigned const String return if else while for do break continue Servo abs min max constrain random map'.split(' ');
+var MEMBERS='begin print println available read attach write detach attached length'.split(' ');
+var TYPES='(?:const\\s+)?(?:unsigned\\s+)?(?:int|long|bool|boolean|float|double|byte|char|String|word|short)';
+function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++){m[i]=[i]}for(j=0;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function blank(src){ /* remove comments and string contents, keep length and newlines */
+  var o='',i=0,n=src.length;while(i<n){var c=src[i],d=src[i+1];
+    if(c==='/'&&d==='/'){while(i<n&&src[i]!=='\n'){o+=' ';i++}continue}
+    if(c==='/'&&d==='*'){o+='  ';i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){o+=src[i]==='\n'?'\n':' ';i++}if(i<n){o+='  ';i+=2}continue}
+    if(c==='"'||c==="'"){var q=c;o+=q;i++;while(i<n&&src[i]!==q&&src[i]!=='\n'){if(src[i]==='\\'){o+='  ';i+=2;continue}o+=' ';i++}if(src[i]===q){o+=q;i++}continue}
+    o+=c;i++}return o}
+function lint(src){var E=[],cl=blank(src),L=cl.split('\n'),raw=src.split('\n');
+  function err(line,msg,km){if(E.length<6)E.push({line:line,msg:msg,km:km||''})}
+  /* quotes */
+  raw.forEach(function(r,i){var s=r.replace(/\/\/.*$/,'').replace(/\\"/g,'');if((s.match(/"/g)||[]).length%2)err(i+1,'missing closing " on this line','ខ្វះសញ្ញា " បិទ')});
+  if(E.length)return E;
+  /* brackets */
+  var st=[],pairs={')':'(','}':'{',']':'['};for(var li=0;li<L.length;li++){var l=L[li];for(var k=0;k<l.length;k++){var c=l[k];if(c==='('||c==='{'||c==='[')st.push({c:c,l:li+1});else if(pairs[c]){var t=st.pop();if(!t||t.c!==pairs[c]){err(li+1,(t?"expected '"+({'(':')','{':'}','[':']'})[t.c]+"' before '"+c+"'":"extra '"+c+"' (nothing to close)"),'វង់ក្រចក មិនត្រូវគ្នា');return E}}}}
+  if(st.length){var t2=st[st.length-1];err(t2.l,"'"+t2.c+"' opened here is never closed: expected '"+({'(':')','{':'}','[':']'})[t2.c]+"'",'បើក តែមិនបានបិទ');return E}
+  /* semicolons */
+  function nextLine(i){for(var j=i+1;j<L.length;j++){var s=L[j].trim();if(s)return s}return ''}
+  L.forEach(function(l,i){var s=l.trim();if(!s||s[0]==='#')return;
+    if(/[{};,(:?&|+\-*\/=<>!\\]$/.test(s))return;if(/^(\}\s*)?else$/.test(s))return;
+    if(/^(\}\s*)?(else\s+)?(if|while|for|switch)\b/.test(s)&&/\)$/.test(s))return;
+    if(/\)$/.test(s)&&/^[A-Za-z_][\w\s\*&]*\s+[A-Za-z_]\w*\s*\(.*\)$/.test(s)&&/^\{/.test(nextLine(i)))return;
+    var nx=nextLine(i);if(/^[.?:&|+\-*\/]/.test(nx))return;
+    err(i+1,"expected ';' at the end of this line",'ខ្វះ ; នៅចុងបន្ទាត់')});
+  if(E.length)return E;
+  /* = inside if/while */
+  L.forEach(function(l,i){var m=l.match(/\b(if|while)\s*\((.*)\)/);if(m&&/(^|[^=!<>])=($|[^=])/.test(m[2]))err(i+1,"use == to compare inside "+m[1]+"( ) — one = stores a value",'ប្រើ == ដើម្បីប្រៀបធៀប')});
+  /* declared names */
+  var dec={},re=new RegExp('\\b'+TYPES+'\\s+([A-Za-z_]\\w*)','g'),m2;while((m2=re.exec(cl)))dec[m2[1]]=1;
+  re=/\b(?:Servo|void)\s+([A-Za-z_]\w*)/g;while((m2=re.exec(cl)))dec[m2[1]]=1;
+  re=/#define\s+([A-Za-z_]\w*)/g;while((m2=re.exec(cl)))dec[m2[1]]=1;
+  re=/,\s*([A-Za-z_]\w*)\s*(?==|;|,)/g;while((m2=re.exec(cl)))dec[m2[1]]=1; /* int a=1, b=2; */
+  var all=KNOWN.concat(Object.keys(dec));
+  if(/\bServo\b/.test(cl)&&!/#include\s*<\s*Servo\.h\s*>/.test(src)){var sl=L.findIndex(function(l){return /\bServo\b/.test(l)});err(sl+1,"'Servo' does not name a type: add #include <Servo.h> at the top",'បន្ថែម #include <Servo.h>');return E}
+  for(var i=0;i<L.length&&E.length<4;i++){var line=L[i];if(/^\s*#/.test(line))continue;var tr=/(\.?)\s*\b([A-Za-z_]\w*)/g,mm;
+    while((mm=tr.exec(line))){var w=mm[2];if(/^\d/.test(w))continue;var pre=line.slice(0,mm.index+mm[0].length-w.length);if(/\d$/.test(pre))continue;
+      if(mm[1]==='.'){if(MEMBERS.indexOf(w)<0){var s2=MEMBERS.filter(function(x){return x.toLowerCase()===w.toLowerCase()||lev(x,w)<=2})[0];err(i+1,"no function named '."+w+"'"+(s2?". Did you mean '."+s2+"'?":''),'ឈ្មោះ function មិនត្រឹមត្រូវ')}continue}
+      if(all.indexOf(w)>-1)continue;
+      if(w==='ON'||w==='OFF'){err(i+1,"'"+w+"' was not declared: use HIGH or LOW",'ប្រើ HIGH ឬ LOW');continue}
+      var sg=all.filter(function(x){return x.toLowerCase()===w.toLowerCase()})[0]||all.filter(function(x){return x.length>3&&lev(x,w)<=2})[0];
+      err(i+1,"'"+w+"' was not declared in this scope"+(sg?". Did you mean '"+sg+"'? (capital letters matter)":''),sg?'អក្សរធំ/តូច សំខាន់':'មិនទាន់បានប្រកាស')}}
+  if(E.length)return E;
+  if(!/\bvoid\s+setup\s*\(\s*\)/.test(cl))err(0,"missing void setup() { }",'ខ្វះ void setup()');
+  if(!/\bvoid\s+loop\s*\(\s*\)/.test(cl))err(0,"missing void loop() { }",'ខ្វះ void loop()');
+  return E}
+function transpile(src){var c=src;
+  c=c.replace(/^\s*#include.*$/gm,'');
+  c=c.replace(/^\s*#define\s+(\w+)\s+(.+)$/gm,'var $1 = $2;');
+  c=c.replace(/\bServo\s+([A-Za-z_]\w*)\s*;/g,'var $1 = __servo();');
+  c=c.replace(new RegExp('\\b(?:void|'+TYPES+')\\s+([A-Za-z_]\\w*)\\s*\\(([^)]*)\\)\\s*;','g'),''); /* prototypes */
+  c=c.replace(new RegExp('\\b(?:void|'+TYPES+')\\s+([A-Za-z_]\\w*)\\s*\\(([^)]*)\\)(\\s*)\\{','g'),function(_,n,p,ws){p=p.trim()==='void'?'':p.split(',').map(function(x){var t=x.trim().split(/\s+/);return t[t.length-1]}).join(', ');return 'function '+n+'('+p+')'+ws+'{'});
+  c=c.replace(new RegExp('\\b'+TYPES+'\\s+(?=[A-Za-z_]\\w*\\s*(=|;|,|\\[|\\)))','g'),'var ');
+  c=c.replace(/\b(\d+)(UL|ul|L|l|U|u)\b/g,'$1');
+  c=c.replace(/\bwhile\s*\(/g,'while (__g() && ');
+  c=c.replace(/\bfor\s*\(([^;]*);([^;]*);/g,function(_,a,b){return 'for ('+a+'; __g()'+(b.trim()?' && ('+b+')':'')+';'});
+  return c}
+function compile(src){var E=lint(src);if(E.length)return {errors:E};var js=transpile(src),keys=Object.keys(apiTemplate());
+  try{var f=new Function(keys.join(','),'"use strict";\n'+js+'\n;return {setup:typeof setup==="function"?setup:null,loop:typeof loop==="function"?loop:null};')}
+  catch(e){return {errors:[{line:0,msg:'the code has a syntax problem ('+e.message+'). Check brackets, semicolons and spelling.',km:'ពិនិត្យ វង់ក្រចក និង ;'}]}}
+  return {errors:[],factory:f,keys:keys}}
+function apiTemplate(){return {HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,pinMode:0,digitalWrite:0,digitalRead:0,analogRead:0,analogWrite:0,delay:0,delayMicroseconds:0,millis:0,micros:0,pulseIn:0,Serial:0,__servo:0,__g:0,constrain:0,map:0,random:0,abs:0,min:0,max:0,String:0}}
+function Board(hw){var B=this;B.hw=hw;B.t=0;B.mode={};B.out={};B.ev=[];B.ser=[];B.cur='';B.serOn=false;B.warn={};B.st={};B.ops=0;B.trig=false;
+  B.inp=function(){return {btn:false,cm:60}}}
+Board.prototype.rec=function(k,v){if(this.st[k]===v)return;this.st[k]=v;this.ev.push({t:this.t,k:k,v:v})};
+Board.prototype.api=function(){var B=this,hw=B.hw,A=apiTemplate();
+  A.pinMode=function(p,m){B.mode[p]=m;if(p==hw.led)B.led()};
+  A.digitalWrite=function(p,v){B.out[p]=v?1:0;if(p==hw.led)B.led();if(p==hw.trig&&v&&B.mode[p]===1)B.trig=true};
+  A.digitalRead=function(p){var i=B.inp(B.t);B.t+=0.005;if(p==hw.btn){var m=B.mode[p];if(m===2)return i.btn?0:1;if(m===1)return B.out[p]||0;B.warn.float=1;return i.btn?0:(Math.random()<.5?1:0)}
+    if(B.mode[p]===2)return 1;return B.mode[p]===1?(B.out[p]||0):(Math.random()<.5?1:0)};
+  A.analogRead=function(){return Math.floor(Math.random()*1024)};A.analogWrite=function(p,v){A.digitalWrite(p,v>127)};
+  A.delay=function(ms){B.t+=Math.max(0,+ms||0)};A.delayMicroseconds=function(u){B.t+=(+u||0)/1000};
+  A.millis=function(){return Math.floor(B.t)};A.micros=function(){return Math.floor(B.t*1000)};
+  A.pulseIn=function(p,v){var i=B.inp(B.t);if(p==hw.echo&&B.trig&&B.mode[hw.trig]===1){B.trig=false;var us=Math.round(i.cm)*58;B.t+=us/1000;return us}B.warn.pulse=1;B.t+=(arguments[2]||1000000)/1000;return 0};
+  function fmt(x){if(typeof x==='number')return Number.isInteger(x)?String(x):x.toFixed(2);if(typeof x==='boolean')return x?'1':'0';return x==null?'':String(x)}
+  A.Serial={begin:function(b){B.serOn=true},print:function(x){if(!B.serOn){B.warn.noser=1;return}B.cur+=fmt(x)},println:function(x){if(!B.serOn){B.warn.noser=1;return}B.cur+=fmt(x);B.ser.push({t:B.t,s:B.cur});if(B.ser.length>4000)B.ser.splice(0,1000);B.cur=''},available:function(){return 0},read:function(){return -1}};
+  A.__servo=function(){var o={pin:null,ang:null,attach:function(p){o.pin=p},write:function(a){a=Math.max(0,Math.min(180,+a||0));o.ang=a;if(o.pin==hw.servo)B.rec('servo',a);else B.warn.servo=1},read:function(){return o.ang||0},attached:function(){return o.pin!=null},detach:function(){o.pin=null}};return o};
+  A.__g=function(){B.ops++;B.t+=0.001;if(B.ops>300000)throw new Error('STUCK');return true};
+  A.constrain=function(x,a,b){return Math.min(b,Math.max(a,x))};A.map=function(x,a,b,c,d){return Math.floor((x-a)*(d-c)/(b-a)+c)};
+  A.random=function(a,b){if(b==null){b=a;a=0}return a+Math.floor(Math.random()*(b-a))};A.abs=Math.abs;A.min=Math.min;A.max=Math.max;A.String=String;
+  return A};
+Board.prototype.led=function(){var p=this.hw.led,v=this.out[p]||0;if(!v)this.rec('led',0);else if(this.mode[p]===1)this.rec('led',1);else{this.rec('led',.3);this.warn.ledmode=1}};
+function Run(prog,hw,inp){var B=new Board(hw);if(inp)B.inp=inp;var A=B.api(),keys=prog.keys;var inst=prog.factory.apply(null,keys.map(function(k){return A[k]}));
+  this.B=B;this.inst=inst;this.err=null;if(!inst.loop){this.err='missing void loop()';return}
+  try{B.ops=0;if(inst.setup)inst.setup()}catch(e){this.err=rterr(e)}}
+Run.prototype.until=function(T,cap){var B=this.B,n=0;cap=cap||250000;if(this.err)return;try{while(B.t<T&&n<cap){B.ops=0;this.inst.loop();B.t+=0.1;n++}}catch(e){this.err=rterr(e)}};
+function rterr(e){if(e&&e.message==='STUCK')return 'your program is stuck in a while/for loop that never ends';return 'runtime error: '+(e&&e.message||e)}
+function at(B,k,t,d){var v=d;for(var i=0;i<B.ev.length;i++){var e=B.ev[i];if(e.t>t)break;if(e.k===k)v=e.v}return v}
+function serIn(B,t0,t1){return B.ser.filter(function(l){return l.t>=t0&&l.t<=t1}).map(function(l){return l.s.trim().toLowerCase().replace(/[.!]+$/,'')})}
+function scen(o){return function(t){var b=(o.press||[]).some(function(r){return t>=r[0]&&t<r[1]}),cm=o.cm||60;(o.chicken||[]).forEach(function(r){if(t>=r[0]&&t<r[1])cm=r[2]});return {btn:b,cm:cm}}}
+var WARN={float:['Pin '+HW.btn+' is “floating” (random HIGH/LOW). Use pinMode(2, INPUT_PULLUP).','ប្រើ INPUT_PULLUP'],ledmode:['The LED is very dim: pinMode(13, OUTPUT) is missing in setup().','ខ្វះ pinMode(13, OUTPUT)'],noser:['The Serial Monitor is empty: add Serial.begin(9600); in setup().','ខ្វះ Serial.begin(9600)'],servo:['The servo did not move: check gate.attach(PIN) uses the pin the servo is wired to.','ពិនិត្យ gate.attach()'],pulse:['Distance reads 0: Trig pin needs OUTPUT and a HIGH pulse, then pulseIn(Echo, HIGH).','ពិនិត្យ Trig និង Echo']};
+function warnList(B,hw){return Object.keys(B.warn).map(function(k){var w=WARN[k];var m=w[0];if(k==='servo')m=m.replace('PIN',hw.servo)+' (servo signal wire is on pin '+hw.servo+')';if(k==='ledmode')m=m.replace('13',hw.led);return {msg:m,km:w[1]}})}
+/* Mission tests: return [{ok,msg}] */
+function tLED(prog,hw){var R=new Run(prog,hw,scen({press:[[1000,2000]]}));R.until(2800);if(R.err)return [{ok:0,msg:R.err}];var B=R.B;
+  return [{ok:at(B,'led',600,0)===0,msg:'Not pressed → LED OFF'},{ok:at(B,'led',1500,0)===1,msg:'Pressed → LED ON'},{ok:at(B,'led',2600,0)===0,msg:'Released → LED OFF again'}]}
+function tSER(prog,hw,p,np){var R=new Run(prog,hw,scen({press:[[1000,2000]]}));R.until(2800);if(R.err)return [{ok:0,msg:R.err}];var B=R.B;p=(p||'Pressed');np=(np||'Not pressed');
+  return [{ok:serIn(B,1150,1950).indexOf(p.toLowerCase())>-1,msg:'Serial Monitor says “'+p+'” while the button is held'},{ok:serIn(B,200,950).indexOf(np.toLowerCase())>-1,msg:'Serial Monitor says “'+np+'” when not pressed'}]}
+function tGATE(prog,hw){var R=new Run(prog,hw,scen({press:[[1000,2000]]}));R.until(2800);if(R.err)return [{ok:0,msg:R.err}];var B=R.B;
+  return [{ok:at(B,'servo',600,null)===0,msg:'Not pressed → gate at 0° (closed)'},{ok:at(B,'servo',1500,null)===90,msg:'Pressed → gate at 90° (open)'},{ok:at(B,'servo',2600,null)===0,msg:'Released → gate back to 0°'}]}
+function tSAFE(prog,hw){var R=new Run(prog,hw,scen({press:[[1000,2000]],chicken:[[3000,4000,10]]}));R.until(4800);if(R.err)return [{ok:0,msg:R.err}];var B=R.B;
+  return [{ok:at(B,'servo',1500,null)===90,msg:'Pressed → gate opens (90°)'},{ok:at(B,'servo',2700,null)===0,msg:'Released, no chicken → gate closes (0°)'},{ok:at(B,'servo',3600,null)===90,msg:'Chicken at 10 cm → gate stays OPEN'},{ok:at(B,'servo',4700,null)===0,msg:'Chicken gone → gate closes'}]}
+function tTOG(prog,hw){var R=new Run(prog,hw,scen({press:[[500,800],[1500,1800],[2500,4500]]}));R.until(4900);if(R.err)return [{ok:0,msg:R.err}];var B=R.B;
+  return [{ok:at(B,'servo',1200,null)===90,msg:'1st press → door OPEN'},{ok:at(B,'servo',2200,null)===0,msg:'2nd press → door CLOSED'},{ok:[3000,3600,4200,4800].every(function(t){return at(B,'servo',t,null)===90}),msg:'Holding the button flips the door only once (no flicker)'}]}
+function tSMART(prog,hw){var out=[];
+  var R=new Run(prog,hw,scen({cm:80}));R.until(2500);if(R.err)return [{ok:0,msg:R.err}];out.push({ok:at(R.B,'servo',2000,null)===0,msg:'At start the door is CLOSED (0°) and stays closed'});
+  R=new Run(prog,hw,scen({press:[[500,800]],cm:80}));R.until(9000);if(R.err)return [{ok:0,msg:R.err}];
+  out.push({ok:at(R.B,'servo',1300,null)===90,msg:'Button press → door OPENS'});out.push({ok:at(R.B,'servo',4000,null)===90,msg:'Door stays open for about 5 seconds'});out.push({ok:at(R.B,'servo',8000,null)===0,msg:'Door closes by itself after about 5 s (millis timer)'});
+  R=new Run(prog,hw,scen({press:[[500,800]],chicken:[[4000,9500,10]],cm:80}));R.until(14000);if(R.err)return [{ok:0,msg:R.err}];
+  out.push({ok:[6500,8000,9200].every(function(t){return at(R.B,'servo',t,null)===90}),msg:'Chicken in the doorway (10 cm) → door must NOT close'});out.push({ok:at(R.B,'servo',13500,null)===0,msg:'Chicken leaves → door closes'});return out}
+function tBLINK(prog,hw){var R=new Run(prog,hw,scen({}));R.until(4200);if(R.err)return [{ok:0,msg:R.err}];var B=R.B,ch=B.ev.filter(function(e){return e.k==='led'&&e.t>100}).length;return [{ok:ch>=4,msg:'LED turns ON and OFF again and again'}]}
+/* Live simulator panel */
+function SimView(el,hw){var V=this;V.hw=hw;V.el=el;V.p=false;V.cm=60;V.R=null;V.tm=null;
+  el.innerHTML='<div class="panel sim"><h3>🖥️ Virtual Arduino <span class="km">Arduino និម្មិត</span></h3><div class="row"><button class="xpb" aria-label="Hold to press">HOLD<br>pin '+hw.btn+'</button><div><div>Pin '+hw.btn+': <span class="pin" data-r="p2">—</span></div><div style="margin-top:6px">LED '+hw.led+' <span class="led" data-r="led" style="display:inline-block;vertical-align:middle"></span></div><div style="margin-top:6px">Gate: <b data-r="ang">—</b></div></div></div><div class="door" style="margin-top:8px"><i class="arm" data-r="arm"></i><span class="hen" data-r="hen">🐔</span></div><label style="display:block">Chicken distance: <b data-r="dv">60</b> cm<input type="range" min="5" max="100" value="60" data-r="ds" style="width:100%"></label><div class="ser" data-r="ser" aria-live="off"></div><div data-r="hints"></div></div>';
+  V.q=function(r){return el.querySelector('[data-r="'+r+'"]')};var pb=el.querySelector('.xpb');
+  function dn(e){if(e)e.preventDefault();V.p=true;pb.classList.add('dn')}function up(){V.p=false;pb.classList.remove('dn')}
+  pb.onpointerdown=dn;pb.onpointerup=up;pb.onpointerleave=up;pb.onpointercancel=up;V.q('ds').oninput=function(){V.cm=+this.value;V.q('dv').textContent=V.cm};V.draw(true)}
+SimView.prototype.start=function(prog){var V=this;V.stop();V.R=new Run(prog,V.hw,function(){return {btn:V.p,cm:V.cm}});V.t0=performance.now();V.ix=0;V.sx=0;V.lines=[];V.show={led:0,servo:null};
+  if(V.R.err){V.q('hints').innerHTML='<div class="err">'+esc(V.R.err)+'</div>';return}
+  V.tm=setInterval(function(){var now=performance.now()-V.t0,R=V.R;R.until(now+40,4000);if(R.B.t<now-500)R.B.t=now;
+    var B=R.B;while(V.ix<B.ev.length&&B.ev[V.ix].t<=now){var e=B.ev[V.ix++];V.show[e.k]=e.v}if(V.ix>2000){B.ev.splice(0,V.ix);V.ix=0}
+    while(V.sx<B.ser.length&&B.ser[V.sx].t<=now){V.lines.push(B.ser[V.sx++].s)}if(V.sx>500){B.ser.splice(0,V.sx);V.sx=0}if(V.lines.length>150)V.lines.splice(0,V.lines.length-150);
+    V.draw();if(R.err){V.stop();V.q('hints').innerHTML='<div class="err">'+esc(R.err)+'</div>'}},50)};
+SimView.prototype.stop=function(){if(this.tm){clearInterval(this.tm);this.tm=null}};
+SimView.prototype.draw=function(first){var V=this,s=V.show||{led:0,servo:null},B=V.R&&V.R.B,hw=V.hw;
+  var m=B?B.mode[hw.btn]:null,p2=V.q('p2');if(!B){p2.textContent='—'}else if(m===2){p2.textContent=V.p?'LOW (0)':'HIGH (1)';p2.className='pin'+(V.p?' lo':'')}else{p2.textContent=V.p?'LOW (0)':'floating ?';p2.className='pin'+(V.p?' lo':'')}
+  V.q('led').className='led'+(s.led===1?' on':s.led>0?' dim':'');var a=s.servo;V.q('ang').textContent=a==null?'—':a+'°';V.q('arm').style.transform='rotate('+(-(a||0))+'deg)';V.q('hen').style.left=(18+V.cm*.7)+'%';
+  var ser=V.q('ser');if(V.lines){ser.textContent=V.lines.slice(-60).join('\n');ser.scrollTop=ser.scrollHeight}
+  if(B&&!first){var w=warnList(B,hw);var h=w.map(function(x){return '<div class="hint">💡 '+esc(x.msg)+' <span class="km">'+esc(x.km)+'</span></div>'}).join('');if(V.q('hints').dataset.h!==h){V.q('hints').innerHTML=h;V.q('hints').dataset.h=h}}};
+
+/* ===== Student sign-in and progress tracking ===== */
+function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var DEV=lsg('cdq_dev');if(!DEV){DEV=Math.random().toString(36).slice(2,7);lss('cdq_dev',DEV)}
+var SEQ=+(lsg('cdq_seq')||0);
+var DB=(function(){try{return JSON.parse(lsg('cdq_db'))||null}catch(e){return null}})()||{st:{},ev:[]};
+var ME=lsg('cdq_me');if(ME&&!DB.st[ME])ME=null;
+function saveDB(){lss('cdq_db',JSON.stringify(DB))}
+function sid(n,c){return (n.trim().toLowerCase().replace(/\s+/g,' ')+'|'+(c||'').trim().toLowerCase())}
+function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+function track(k,a,i,ok,x,who){var id=who||ME;if(!id||!DB.st[id])return;var s=DB.st[id];
+  var e={id:DEV+'-'+(++SEQ).toString(36),t:Date.now(),s:id,n:s.n,g:s.g,gr:s.gr,c:s.c,k:k,a:a||'',i:i==null?'':String(i).slice(0,90),ok:ok==null||ok===''?'':(ok?1:0),x:x==null?'':String(x).slice(0,90)};
+  DB.ev.push(e);if(DB.ev.length>30000)DB.ev.splice(0,DB.ev.length-30000);lss('cdq_seq',SEQ);saveDB();queueSync(e)}
+/* per-student game state (stars, XP) */
+save=function(){if(ME)lss('cdq_s_'+ME,JSON.stringify(S))};
+function loadS(){var d={xp:0,st:{},sp:0,km:1};try{S=JSON.parse(lsg('cdq_s_'+ME))||d}catch(e){S=d}}
+if(ME)loadS();
+/* hook the original quiz games so every answer is logged */
+var lastPick='';
+var _ans=ans;ans=function(ok,a){try{var it=P.items[P.i];var label=it.q||(it.code?'Bug: '+it.code[it.x].trim():'')||it.ins;track('q',P.A.id,label,ok,ok?'':lastPick)}catch(e){}_ans(ok,a)};
+var _fin=finish;finish=function(){try{track('done',P.A.id,Math.max(0,P.h),P.h>0,P.ok+'/'+P.items.length)}catch(e){}_fin()};
+/* Google Sheet live sync (optional) */
+function syncURL(){return lsg('cdq_url')||''}
+var QUE=(function(){try{return JSON.parse(lsg('cdq_q'))||[]}catch(e){return []}})();
+function queueSync(e){if(!syncURL())return;QUE.push(e);if(QUE.length>5000)QUE.splice(0,QUE.length-5000);lss('cdq_q',JSON.stringify(QUE))}
+var syncing=false;
+function flushSync(cb){var u=syncURL();if(!u||!QUE.length||syncing||!navigator.onLine){if(cb)cb(false);return}syncing=true;var batch=QUE.slice(0,300);
+  fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(batch)}).then(function(){QUE.splice(0,batch.length);lss('cdq_q',JSON.stringify(QUE));lss('cdq_last',Date.now());syncing=false;if(cb)cb(true)}).catch(function(){syncing=false;if(cb)cb(false)})}
+setInterval(function(){flushSync()},15000);
+/* merge events from other devices / codes / sheet */
+function mergeEv(list){var have={},n=0;DB.ev.forEach(function(e){have[e.id]=1});list.forEach(function(e){if(!e||!e.id||have[e.id]||!e.s)return;have[e.id]=1;e.t=+e.t;e.ok=e.ok===''||e.ok==null?'':+e.ok;DB.ev.push(e);n++;if(!DB.st[e.s])DB.st[e.s]={n:e.n,g:e.g,gr:e.gr,c:e.c}});DB.ev.sort(function(a,b){return a.t-b.t});saveDB();return n}
+function b64e(u8){var s='';for(var i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)}
+function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function makeCode(evs,cb){var j=JSON.stringify(evs),u=new TextEncoder().encode(j);
+  if(window.CompressionStream){new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function(b){cb('CDQ1.'+b64e(new Uint8Array(b)))})}else cb('CDQ0.'+b64e(u))}
+function readCode(s,cb){s=s.trim().replace(/\s+/g,'');var m=s.match(/^CDQ([01])\.(.+)$/);if(!m){cb(null);return}try{var u=b64d(m[2])}catch(e){cb(null);return}
+  if(m[1]==='0'){try{cb(JSON.parse(new TextDecoder().decode(u)))}catch(e){cb(null)}return}
+  if(!window.DecompressionStream){cb(null);return}new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(function(t){cb(JSON.parse(t))}).catch(function(){cb(null)})}
+function download(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+/* sign-in screen */
+function login(){stop();kmc();app.className='';var ks=Object.keys(DB.st).filter(function(k){return !DB.st[k].hide}).sort(function(a,b){return (DB.st[a].n||'').localeCompare(DB.st[b].n||'')});
+  var h='<h1>🐔 Coop Door Quest</h1><p class="sub">M4 · Buttons &amp; Serial Monitor<br><span class="km">មេរៀនទី ៤៖ ប៊ូតុង និង Serial Monitor</span></p>';
+  if(ks.length)h+='<div class="panel"><h3>👋 Already played on this computer? Tap your name. <span class="km">ចុចឈ្មោះរបស់អ្នក</span></h3>'+ks.map(function(k){var s=DB.st[k];return '<button class="kid" data-k="'+esc(k)+'">'+esc(s.n)+' <small>G'+esc(s.g)+(s.gr?' · Group '+esc(s.gr):'')+'</small></button>'}).join('')+'</div>';
+  h+='<div class="panel"><h3>✏️ New player <span class="km">អ្នកលេងថ្មី</span></h3><div class="frm"><label>Your name <span class="km">ឈ្មោះ</span><input class="inp" id="ln" maxlength="40" autocomplete="off"></label>'+
+    '<label>Grade <span class="km">ថ្នាក់ទី</span> <select class="inp" id="lg">'+[6,7,8,9,10,11,12].map(function(g){return '<option>'+g+'</option>'}).join('')+'</select></label>'+
+    '<label>Group / Arduino set <span class="km">ក្រុម</span> <select class="inp" id="lr"><option value="">–</option>'+[1,2,3,4,5,6,7,8,9,10].map(function(g){return '<option>'+g+'</option>'}).join('')+'</select></label>'+
+    '<label>Class (optional) <span class="km">ថ្នាក់</span><input class="inp" id="lc" maxlength="20" placeholder="e.g. 8A"></label><button class="b go" id="lgo">Start ▶</button></div></div>'+
+    '<p><button class="b sm" id="tch">🔒 Teacher</button> <button class="b sm" id="kb">ខ្មែរ: '+(S.km?'on':'off')+'</button></p>';
+  app.innerHTML=h;
+  Array.prototype.forEach.call(app.querySelectorAll('[data-k]'),function(b){b.onclick=function(){signIn(b.dataset.k)}});
+  $('lgo').onclick=function(){var n=$('ln').value.trim();if(n.length<2){toast('Type your name first · សូមវាយឈ្មោះ');$('ln').focus();return}var c=$('lc').value.trim(),k=sid(n,c);
+    if(!DB.st[k])DB.st[k]={n:n,g:$('lg').value,gr:$('lr').value,c:c};else{DB.st[k].g=$('lg').value;DB.st[k].gr=$('lr').value;delete DB.st[k].hide}saveDB();signIn(k)};
+  $('tch').onclick=teacherGate;$('kb').onclick=function(){S.km=S.km?0:1;kmc();login()}}
+function signIn(k){ME=k;lss('cdq_me',k);loadS();track('login','', '', '', navigator.userAgent.indexOf('Mobile')>-1?'mobile':'desktop');home()}
+function signOut(){ME=null;lss('cdq_me','');S={xp:0,st:{},sp:0,km:S.km};login()}
+function band(){var s=DB.st[ME];return s&&+s.g>=10?'hi':'lo'}
+function helpOn(){if(!ME)return false;for(var i=DB.ev.length-1;i>=0;i--){var e=DB.ev[i];if(e.s!==ME)continue;if(e.k==='help')return Date.now()-e.t<30*60000;if(e.k==='helpok')return false}return false}
+function whoBar(){var s=DB.st[ME];return '<div class="who"><span>👤 '+esc(s.n)+' · G'+esc(s.g)+(s.gr?' · Group '+esc(s.gr):'')+'</span><span class="r"><button class="b sm'+(helpOn()?' help-on':'')+'" id="whelp">🙋 '+(helpOn()?'Help is coming…':'I need help')+'</button><button class="b sm" id="wsend">📤 Send progress</button><button class="b sm" id="wswap">Switch player</button></span></div>'}
+function whoWire(){$('whelp').onclick=function(){if(helpOn()){track('helpok','','','','self');toast('OK!')}else{track('help','','','','');flushSync();toast('Your teacher can see your hand 🙋')}home()};$('wswap').onclick=signOut;$('wsend').onclick=sendProgress}
+function sendProgress(){stop();var mine=DB.ev.filter(function(e){return e.s===ME});
+  app.innerHTML='<div class="top"><button class="b sm" id="hm">⬅ Home</button><span>📤 Send progress</span></div><div class="panel"><p>Copy this code and send it to your teacher (for example on Telegram). <span class="km">ចម្លងកូដនេះ ហើយផ្ញើទៅគ្រូ</span></p><textarea class="inp" id="cd" rows="6" readonly>making code…</textarea><p><button class="b go" id="cp">📋 Copy code</button> <button class="b" id="dl">💾 Save as file</button></p><p class="sub">'+mine.length+' records. If the code is too long for a message, use “Save as file”.</p></div>';
+  $('hm').onclick=home;makeCode(mine.slice(-400),function(c){$('cd').value=c});
+  $('cp').onclick=function(){var t=$('cd');t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast('Copied ✅')},function(){document.execCommand('copy');toast('Copied ✅')})}catch(e){document.execCommand('copy');toast('Copied ✅')}};
+  $('dl').onclick=function(){var s=DB.st[ME];download('progress-'+s.n.replace(/\W+/g,'_')+'.json',JSON.stringify({cdq:1,ev:mine}))}}
+
+/* ===== Wiring Workbench: connect real parts to the Arduino ===== */
+var WT={},WPARTS={};
+(function(){var x0=90;[13,12,11,10,9,8,7,6,5,4,3,2].forEach(function(p,i){WT['D'+p]={x:x0+i*30,y:78,l:''+p,up:1}});WT.GND1={x:60,y:78,l:'GND',up:1};WT['5V']={x:200,y:322,l:'5V'};WT.GND2={x:240,y:322,l:'GND'};WT.GND3={x:280,y:322,l:'GND'}})();
+WPARTS.btn={t:{'B1a':{x:585,y:70,l:''},'B1b':{x:705,y:70,l:''},'B2a':{x:585,y:190,l:''},'B2b':{x:705,y:190,l:''}},svg:'<rect x="600" y="85" width="90" height="90" rx="8" fill="#334155" stroke="#12203a" stroke-width="3"/><circle cx="645" cy="130" r="26" fill="#e8590c" stroke="#12203a" stroke-width="3" class="bcap"/><line x1="585" y1="70" x2="705" y2="70" stroke="#94a3b8" stroke-dasharray="5 5" stroke-width="2"/><line x1="585" y1="190" x2="705" y2="190" stroke="#94a3b8" stroke-dasharray="5 5" stroke-width="2"/><text x="645" y="56" class="wl" text-anchor="middle" fill="#64748b">joined inside</text><text x="645" y="212" class="wl" text-anchor="middle" fill="#64748b">joined inside</text><text x="645" y="232" class="wl" text-anchor="middle" fill="currentColor">Push button</text>'};
+WPARTS.res={t:{'Ra':{x:760,y:90,l:''},'Rb':{x:900,y:90,l:''}},svg:'<line x1="760" y1="90" x2="900" y2="90" stroke="#94a3b8" stroke-width="4"/><rect x="795" y="78" width="70" height="24" rx="10" fill="#e9d8a6" stroke="#12203a" stroke-width="2"/><rect x="808" y="78" width="6" height="24" fill="#b91c1c"/><rect x="822" y="78" width="6" height="24" fill="#b91c1c"/><rect x="836" y="78" width="6" height="24" fill="#92400e"/><text x="830" y="122" class="wl" text-anchor="middle" fill="currentColor">220 Ω resistor</text>'};
+WPARTS.led={t:{'Lp':{x:810,y:250,l:''},'Ln':{x:860,y:225,l:''}},svg:'<line x1="825" y1="190" x2="810" y2="250" stroke="#94a3b8" stroke-width="4"/><line x1="845" y1="190" x2="860" y2="225" stroke="#94a3b8" stroke-width="4"/><path d="M815 190 v-30 a20 20 0 0 1 40 0 v30 z" fill="#ef4444" stroke="#12203a" stroke-width="3" class="lbody"/><text x="760" y="278" class="wl" fill="currentColor">+ long</text><text x="872" y="230" class="wl" fill="currentColor">− short</text><text x="835" y="140" class="wl" text-anchor="middle" fill="currentColor">LED</text>'};
+WPARTS.srv={t:{'Ss':{x:560,y:520,l:'S'},'Sv':{x:600,y:520,l:'+'},'Sg':{x:640,y:520,l:'−'}},svg:'<rect x="540" y="330" width="120" height="80" rx="10" fill="#1d4ed8" stroke="#12203a" stroke-width="3"/><g class="horn" style="transform-origin:600px 330px;transition:transform .3s"><rect x="595" y="300" width="80" height="14" rx="7" fill="#f8fafc" stroke="#12203a" stroke-width="2"/></g><circle cx="600" cy="330" r="9" fill="#f8fafc" stroke="#12203a" stroke-width="2"/><path d="M560 410 C560 460 560 480 560 520" stroke="#f97316" stroke-width="6" fill="none"/><path d="M600 410 C600 460 600 480 600 520" stroke="#dc2626" stroke-width="6" fill="none"/><path d="M640 410 C640 460 640 480 640 520" stroke="#78350f" stroke-width="6" fill="none"/><text x="600" y="375" class="wl" text-anchor="middle" fill="#fff">SERVO</text><text x="600" y="560" class="wl" text-anchor="middle" fill="currentColor">orange · red · brown</text>'};
+WPARTS.us={t:{'Uv':{x:760,y:530,l:'VCC'},'Ut':{x:800,y:530,l:'Trig'},'Ue':{x:840,y:530,l:'Echo'},'Ug':{x:880,y:530,l:'GND'}},svg:'<rect x="730" y="400" width="180" height="90" rx="8" fill="#0e7490" stroke="#12203a" stroke-width="3"/><circle cx="780" cy="445" r="28" fill="#cbd5e1" stroke="#12203a" stroke-width="3"/><circle cx="860" cy="445" r="28" fill="#cbd5e1" stroke="#12203a" stroke-width="3"/><line x1="760" y1="490" x2="760" y2="530" stroke="#94a3b8" stroke-width="4"/><line x1="800" y1="490" x2="800" y2="530" stroke="#94a3b8" stroke-width="4"/><line x1="840" y1="490" x2="840" y2="530" stroke="#94a3b8" stroke-width="4"/><line x1="880" y1="490" x2="880" y2="530" stroke="#94a3b8" stroke-width="4"/><text x="820" y="395" class="wl" text-anchor="middle" fill="currentColor">Ultrasonic HC-SR04</text>'};
+var WM=[
+{id:'w1',n:'Button → pin 2',e:'🔘',parts:['btn'],need:{btn:2},goal:'Wire the push button to pin 2 and GND. Use legs on opposite corners.',km:'ភ្ជាប់ប៊ូតុងទៅ pin 2 និង GND (ជ្រុងទល់មុខ)',prog:'btn',code:'pinMode(2, INPUT_PULLUP);\nif (digitalRead(2) == LOW) Serial.println("Pressed");'},
+{id:'w2',n:'LED → pin 13',e:'💡',parts:['res','led'],need:{led:13},goal:'Wire the LED to pin 13 through the 220 Ω resistor. Long leg (+) towards pin 13, short leg (−) to GND.',km:'ជើងវែង (+) ទៅ pin 13 តាមរេស៊ីស្តង់ · ជើងខ្លី (−) ទៅ GND',prog:'blink',code:'digitalWrite(13, HIGH); delay(500);\ndigitalWrite(13, LOW);  delay(500);'},
+{id:'w3',n:'Button + LED',e:'🔦',parts:['btn','res','led'],need:{btn:2,led:13},goal:'Button on pin 2 and GND, LED on pin 13 with the resistor. Then press Power on and test it.',km:'ប៊ូតុង pin 2 · LED pin 13',prog:'follow',code:'if (digitalRead(2) == LOW) digitalWrite(13, HIGH);\nelse digitalWrite(13, LOW);'},
+{id:'w4',n:'Servo gate → pin 9',e:'🚪',parts:['srv'],need:{srv:9},goal:'Servo: orange (signal) → pin 9, red → 5V, brown → GND.',km:'ទឹកក្រូច → pin 9 · ក្រហម → 5V · ត្នោត → GND',prog:'sweep',code:'gate.write(90); delay(1500);\ngate.write(0);  delay(1500);'},
+{id:'w5',n:'Ultrasonic sensor',e:'📏',parts:['us'],need:{us:[6,7]},goal:'Ultrasonic: VCC → 5V, Trig → pin 6, Echo → pin 7, GND → GND.',km:'Trig → 6 · Echo → 7',prog:'dist',code:'long cm = readCM();\nSerial.print("Distance: "); Serial.println(cm);'},
+{id:'w6',n:'Smart Door Challenge',e:'🏆',parts:['btn','res','led','srv','us'],need:{btn:2,led:13,srv:CHAL_SERVO,us:[6,7]},goal:'Build the whole smart door: button → 2, LED → 13 (with resistor), servo signal → pin '+CHAL_SERVO+', ultrasonic Trig → 6, Echo → 7.',km:'សាងសង់ទ្វារឆ្លាតវៃទាំងមូល',prog:'smart',code:'if (digitalRead(2) == LOW || cm < 20) gate.write(90);\nelse gate.write(0);\ndigitalWrite(13, digitalRead(2) == LOW);'}];
+function DSU(){var p={};this.f=function(a){if(p[a]==null)p[a]=a;while(p[a]!==a){p[a]=p[p[a]];a=p[a]}return a};this.u=function(a,b){p[this.f(a)]=this.f(b)};this.s=function(a,b){return this.f(a)===this.f(b)}}
+function nets(wires,pressed,noInternal){var d=new DSU();d.u('GND1','GND2');d.u('GND1','GND3');if(!noInternal){d.u('B1a','B1b');d.u('B2a','B2b');if(pressed)d.u('B1a','B2a')}wires.forEach(function(w){d.u(w[0],w[1])});return d}
+function dpins(){return Object.keys(WT).filter(function(k){return k[0]==='D'})}
+function pinOf(d,t){var r=dpins().filter(function(k){return d.s(k,t)});return r.length?+r[0].slice(1):null}
+function wireCheck(m,wires){var d=nets(wires,false),R=[],G='GND1',nd=m.need,used={};
+  function add(ok,msg,km,code){R.push({ok:ok,msg:msg,km:km||'',code:code||''})}
+  if(d.s('5V',G))add(0,'Short circuit! 5V is connected straight to GND. Unplug USB and fix it.','សៀគ្វីខ្លី! 5V ភ្ជាប់ GND ផ្ទាល់','short');
+  if(nd.btn!=null){var P='D'+nd.btn;used[P]=1;var g1=d.f('B1a'),g2=d.f('B2a');var on1=d.s('B1a',P),on2=d.s('B2a',P);
+    if(d.s(P,G)){var d0=nets(wires,false,true);add(0,d0.s(P,G)?'Pin '+nd.btn+' is wired straight to GND (it will always read LOW).':'Both wires are on button legs that are already joined inside, so pin '+nd.btn+' always reads LOW. Use legs on opposite corners.',d0.s(P,G)?'pin ភ្ជាប់ GND ផ្ទាល់':'ប្រើជើងជ្រុងទល់មុខ',d0.s(P,G)?'btn_short':'btn_sameside')}
+    else if(!on1&&!on2){var op=pinOf(d,'B1a')||pinOf(d,'B2a');add(0,op?'The button is on pin '+op+'. The mission says pin '+nd.btn+'.':'The button is not connected to pin '+nd.btn+'.','ប៊ូតុងមិនទាន់ភ្ជាប់ pin '+nd.btn,op?'btn_wrongpin':'btn_nopin')}
+    else{var other=on1?'B2a':'B1a';if(d.s(other,G))add(1,'Button: pin '+nd.btn+' and GND on opposite corners ✔','ត្រឹមត្រូវ');else if(d.s(other,'5V'))add(0,'The other button leg goes to GND, not 5V (we use INPUT_PULLUP).','ជើងម្ខាងទៀត ទៅ GND','btn_5v');else add(0,'Connect the opposite-corner button leg to GND.','ភ្ជាប់ជើងម្ខាងទៀតទៅ GND','btn_nognd')}}
+  if(nd.led!=null){var Q='D'+nd.led;used[Q]=1;
+    function path(a,b){return (d.s(Q,'Ra')&&d.s('Rb',a)&&d.s(b,G))||(d.s(Q,'Rb')&&d.s('Ra',a)&&d.s(b,G))||(d.s(Q,a)&&d.s(b,'Ra')&&d.s('Rb',G))||(d.s(Q,a)&&d.s(b,'Rb')&&d.s('Ra',G))}
+    if(d.s('Ra','Rb'))add(0,'Both resistor ends are on the same wire, so the resistor does nothing.','រេស៊ីស្តង់ មិនដំណើរការ','res_bypass');
+    else if(path('Lp','Ln'))add(1,'LED: pin '+nd.led+' → resistor → LED → GND ✔','ត្រឹមត្រូវ');
+    else if(path('Ln','Lp'))add(0,'The LED is backwards. The long leg (+) must face pin '+nd.led+', the short leg (−) faces GND.','LED បញ្ច្រាស','led_back');
+    else if(d.s(Q,'Lp')&&d.s('Ln',G))add(0,'No resistor! The LED could burn out. Put the 220 Ω resistor in the path.','ខ្វះរេស៊ីស្តង់','led_nores');
+    else{var lp=pinOf(d,'Ra')||pinOf(d,'Rb')||pinOf(d,'Lp');add(0,lp&&lp!==nd.led?'The LED circuit is on pin '+lp+'. The mission says pin '+nd.led+'.':'The LED circuit is not complete: pin '+nd.led+' → resistor → long leg (+), short leg (−) → GND.','សៀគ្វី LED មិនទាន់ពេញលេញ','led_open')}}
+  if(nd.srv!=null){var Sx='D'+nd.srv;used[Sx]=1;var sp=pinOf(d,'Ss');
+    if(d.s('Sv',G)&&d.s('Sg','5V'))add(0,'Servo red and brown are swapped: red → 5V, brown → GND.','ក្រហម/ត្នោត ច្រឡំ','srv_swap');
+    else{if(!d.s('Sv','5V'))add(0,'Servo red wire must go to 5V.','ក្រហម → 5V','srv_vcc');if(!d.s('Sg',G))add(0,'Servo brown wire must go to GND.','ត្នោត → GND','srv_gnd')}
+    if(sp===nd.srv)add(1,'Servo signal (orange) → pin '+nd.srv+' ✔','ត្រឹមត្រូវ');else add(0,sp?'Servo signal is on pin '+sp+'. The mission says pin '+nd.srv+'.':'Servo orange (signal) wire must go to pin '+nd.srv+'.','ទឹកក្រូច → pin '+nd.srv,'srv_sig')}
+  if(nd.us){var T='D'+nd.us[0],E='D'+nd.us[1];used[T]=1;used[E]=1;
+    if(!d.s('Uv','5V'))add(0,'Ultrasonic VCC must go to 5V.','VCC → 5V','us_vcc');if(!d.s('Ug',G))add(0,'Ultrasonic GND must go to GND.','GND → GND','us_gnd');
+    if(d.s('Ut',E)&&d.s('Ue',T))add(0,'Trig and Echo are swapped: Trig → pin '+nd.us[0]+', Echo → pin '+nd.us[1]+'.','Trig/Echo ច្រឡំ','us_swap');
+    else{if(d.s('Ut',T))add(1,'Trig → pin '+nd.us[0]+' ✔');else add(0,'Trig must go to pin '+nd.us[0]+'.','Trig → '+nd.us[0],'us_trig');if(d.s('Ue',E))add(1,'Echo → pin '+nd.us[1]+' ✔');else add(0,'Echo must go to pin '+nd.us[1]+'.','Echo → '+nd.us[1],'us_echo')}}
+  dpins().forEach(function(k){if(used[k])return;if(wires.some(function(w){return w[0]===k||w[1]===k}))R.push({ok:2,msg:'Pin '+k.slice(1)+' has a wire the mission does not need.',km:'ខ្សែនេះមិនចាំបាច់',code:'extra'})});
+  return R}
+function wcol(a,b){if(/GND/.test(a+b)||/^(Sg|Ug|Ln)$/.test(a)||/^(Sg|Ug|Ln)$/.test(b))return '#1f2937';if(/5V|Sv|Uv/.test(a+b))return '#dc2626';if(/Ss/.test(a+b))return '#f97316';var c=['#2563eb','#16a34a','#ca8a04','#9333ea','#0891b2'];return c[(a+b).length%c.length]}
+function wiring(mi){stop();app.className='wide';var m=WM[mi],st={wires:[],sel:null,checks:0,pw:false,p:false,cm:60,burnt:false,t:0,log:[]};LAB=st;
+  var T={};Object.keys(WT).forEach(function(k){T[k]=WT[k]});m.parts.forEach(function(p){var t=WPARTS[p].t;Object.keys(t).forEach(function(k){T[k]=t[k]})});
+  var tabs=WM.map(function(x,i){var s=S.st[x.id]||0;return '<button class="chip" data-w="'+i+'" aria-pressed="'+(i===mi)+'">'+x.e+' '+x.n+' '+(s?'⭐'.repeat(s):'')+'</button>'}).join('');
+  app.innerHTML=whoBar()+'<div class="top"><button class="b sm" id="hm">⬅ Home</button><span>🔌 Wiring Workbench <span class="km">តុភ្ជាប់ខ្សែ</span></span></div><div class="chips">'+tabs+'</div><div class="ins" style="--c:#0f766e">'+esc(m.goal)+'<br><span class="km" style="color:#e6fffa">'+esc(m.km)+'</span></div>'+
+   '<div class="split"><div><svg class="wsvg" id="sv" viewBox="0 -70 960 660" role="img" aria-label="Arduino and parts"></svg><p class="sub" style="font-size:.9rem">Tap a metal pin, then tap another pin to connect a wire. Tap a wire to remove it. <span class="km">ចុចជើងមួយ រួចចុចជើងមួយទៀត ដើម្បីភ្ជាប់ខ្សែ · ចុចខ្សែ ដើម្បីដកចេញ</span></p></div>'+
+   '<div><div class="panel"><p><button class="b go" id="ck">✅ Check wiring</button> <button class="b" id="pw">⚡ Power on</button> <button class="b sm" id="clr">🧹 Clear</button></p><div id="rs"></div></div><div class="panel" id="tp"><h3>🔋 Test <span class="km">សាកល្បង</span></h3><p class="sub" style="font-size:.9rem">Program already on the Arduino:</p><pre class="code">'+esc(m.code)+'</pre><div id="tv" class="sub">Power is off.</div><label id="dsl" style="display:'+(m.parts.indexOf('us')>-1?'block':'none')+'">Object distance: <b id="dv2">60</b> cm<input type="range" min="5" max="100" value="60" id="ds2" style="width:100%"></label><div class="ser" id="wser" style="min-height:80px"></div></div></div></div>';
+  $('hm').onclick=home;whoWire();Array.prototype.forEach.call(app.querySelectorAll('[data-w]'),function(b){b.onclick=function(){wiring(+b.dataset.w)}});
+  var sv=$('sv'),NS='http://www.w3.org/2000/svg';
+  var base='<rect x="30" y="40" width="430" height="300" rx="16" fill="#0f7c86" stroke="#12203a" stroke-width="3"/><text x="245" y="200" text-anchor="middle" fill="#e0fbff" style="font:800 30px sans-serif">ARDUINO UNO</text><text x="245" y="230" text-anchor="middle" fill="#a5f3fc" style="font:600 15px sans-serif">DIGITAL pins ↑   POWER ↓</text><rect x="20" y="120" width="40" height="60" fill="#94a3b8" stroke="#12203a" stroke-width="2"/><text x="40" y="200" text-anchor="middle" class="wl" fill="#e0fbff">USB</text><circle cx="420" cy="140" r="7" fill="#334155" id="pled"/><text x="420" y="165" text-anchor="middle" class="wl" fill="#e0fbff">ON</text>';
+  m.parts.forEach(function(p){base+=WPARTS[p].svg});
+  function tsvg(){return Object.keys(T).map(function(k){var t=T[k],ly=t.up?t.y-14:(k in WT?t.y-14:t.y+26);return '<g class="term" data-t="'+k+'"><circle class="hit" cx="'+t.x+'" cy="'+t.y+'" r="16"/><rect class="dot" x="'+(t.x-7)+'" y="'+(t.y-7)+'" width="14" height="14" rx="3" fill="#cbd5e1" stroke="#12203a" stroke-width="2"/>'+(t.l?'<text x="'+t.x+'" y="'+ly+'" text-anchor="middle" class="wl" fill="'+(k in WT?'#e0fbff':'currentColor')+'">'+esc(t.l)+'</text>':'')+'</g>'}).join('')}
+  function wpath(a,b){var A=T[a],B=T[b],dy=Math.min(110,Math.max(40,Math.abs(A.x-B.x)/4));var ay=A.y+(A.up?-dy:dy),by=B.y+(B.up?-dy:dy);if(!A.up&&!(a in WT)&&A.y<300)ay=A.y-dy;if(!B.up&&!(b in WT)&&B.y<300)by=B.y-dy;return 'M'+A.x+' '+A.y+' C'+A.x+' '+ay+' '+B.x+' '+by+' '+B.x+' '+B.y}
+  function draw(){sv.innerHTML=base+'<g id="wg">'+st.wires.map(function(w,i){return '<path class="wire" data-i="'+i+'" d="'+wpath(w[0],w[1])+'" stroke="'+wcol(w[0],w[1])+'"/>'}).join('')+'</g><path id="rb" stroke="#ffc233" stroke-width="4" stroke-dasharray="6 6" fill="none"/>'+tsvg();
+    Array.prototype.forEach.call(sv.querySelectorAll('.term'),function(g){if(g.dataset.t===st.sel)g.classList.add('sel')});phys()}
+  function pt(e){var p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
+  sv.onpointermove=function(e){if(!st.sel)return;var A=T[st.sel],p=pt(e);$('rb').setAttribute('d','M'+A.x+' '+A.y+' L'+p.x+' '+p.y)};
+  sv.onclick=function(e){var g=e.target.closest('.term'),w=e.target.closest('.wire');
+    if(g){var k=g.dataset.t;if(!st.sel){st.sel=k}else if(st.sel===k){st.sel=null}else{var a=st.sel;if(!st.wires.some(function(x){return (x[0]===a&&x[1]===k)||(x[0]===k&&x[1]===a)}))st.wires.push([a,k]);st.sel=null;st.burnt=false}draw();return}
+    if(w){st.wires.splice(+w.dataset.i,1);st.burnt=false;draw();return}
+    if(st.sel){st.sel=null;draw()}
+    if(st.pw&&e.target.closest('.bcap'))return};
+  /* press the real button in test mode */
+  sv.onpointerdown=function(e){if(st.pw&&e.target.classList.contains('bcap')){st.p=true;e.preventDefault()}};
+  sv.onpointerup=sv.onpointerleave=function(){st.p=false};
+  $('ds2').oninput=function(){st.cm=+this.value;$('dv2').textContent=st.cm};
+  $('clr').onclick=function(){st.wires=[];st.sel=null;st.burnt=false;$('rs').innerHTML='';draw()};
+  $('ck').onclick=function(){var R=wireCheck(m,st.wires);st.checks++;var bad=R.filter(function(r){return r.ok===0});var ok=!bad.length&&R.some(function(r){return r.ok===1});
+    $('rs').innerHTML='<ul class="res">'+R.map(function(r){return '<li class="'+(r.ok===1?'ok':r.ok===2?'wa':'no')+'">'+(r.ok===1?'✅ ':r.ok===2?'⚠️ ':'❌ ')+esc(r.msg)+(r.km?' <span class="km">'+esc(r.km)+'</span>':'')+'</li>'}).join('')+'</ul>'+(ok?'<div class="fb ok"><b>🎉 Circuit correct!</b> Now press ⚡ Power on and test it.</div>':'');
+    track('wire',m.id,'check '+st.checks,ok,ok?st.wires.length+' wires':bad.map(function(r){return r.code}).join(','));
+    if(ok){var s=st.checks===1?3:st.checks<=3?2:1;if(s>(S.st[m.id]||0)){S.st[m.id]=s;save()}S.xp+=10;save();track('done',m.id,s,1,st.checks+' checks')}};
+  $('pw').onclick=function(){st.pw=!st.pw;st.t=0;st.log=[];this.textContent=st.pw?'⏻ Power off':'⚡ Power on';if(st.pw)track('wtest',m.id,'power on','',st.wires.length+' wires');phys()};
+  function phys(){var on=st.pw,d=nets(st.wires,st.p),G='GND1',nd=m.need,msg=[],pl=sv.querySelector('#pled');
+    var short=d.s('5V',G);
+    if(pl)pl.setAttribute('fill',on&&!short?'#4ade80':'#334155');
+    var lb=sv.querySelector('.lbody'),horn=sv.querySelector('.horn');
+    if(!on){$('tv').textContent='Power is off. Press ⚡ Power on.';if(lb){lb.setAttribute('fill',st.burnt?'#222':'#ef4444');lb.style.filter=''}return}
+    if(short){$('tv').innerHTML='<b>💥 Short circuit!</b> The USB port turned off to protect the computer. Fix the 5V/GND wires.';return}
+    var low=false;if(nd.btn!=null){var P='D'+nd.btn;low=d.s(P,G)}
+    var pin13=0,ang=null,dist=0,t=st.t;
+    var usok=nd.us&&d.s('Uv','5V')&&d.s('Ug',G)&&d.s('Ut','D'+nd.us[0])&&d.s('Ue','D'+nd.us[1]);if(nd.us)dist=usok?st.cm:0;
+    if(m.prog==='btn'){if(t%3===0)say(low?'Pressed':'Not pressed')}
+    else if(m.prog==='blink'){pin13=Math.floor(t/5)%2}
+    else if(m.prog==='follow'){pin13=low?1:0}
+    else if(m.prog==='sweep'){ang=Math.floor(t/15)%2?0:90}
+    else if(m.prog==='dist'){if(t%5===0)say('Distance: '+dist+' cm')}
+    else if(m.prog==='smart'){pin13=low?1:0;ang=(low||(usok&&dist<20))?90:0;if(t%5===0)say('Distance: '+dist+' cm')}
+    if(lb){var Q='D'+(nd.led||13);var dd=d;function fwd(a,b){return (dd.s(Q,'Ra')&&dd.s('Rb',a)&&dd.s(b,G))||(dd.s(Q,'Rb')&&dd.s('Ra',a)&&dd.s(b,G))||(dd.s(Q,a)&&dd.s(b,'Ra')&&dd.s('Rb',G))||(dd.s(Q,a)&&dd.s(b,'Rb')&&dd.s('Ra',G))}
+      var nores=d.s(Q,'Lp')&&d.s('Ln',G);if(pin13&&nores&&!d.s('Ra','Rb'))st.burnt=true;
+      var lit=pin13&&!st.burnt&&fwd('Lp','Ln');lb.setAttribute('fill',st.burnt?'#222':lit?'#ffe14d':'#ef4444');lb.style.filter=lit?'drop-shadow(0 0 12px #ffe14d)':'';
+      if(st.burnt)msg.push('💥 The LED burned out: there was no resistor. Add the resistor (and imagine a new LED).');
+      else if(pin13&&!lit)msg.push('Pin '+(nd.led||13)+' is HIGH but the LED stays dark. Check the LED direction and the path to GND.')}
+    if(horn&&ang!=null){var sok=d.s('Ss','D'+nd.srv)&&d.s('Sv','5V')&&d.s('Sg',G);if(sok)horn.style.transform='rotate('+(-ang)+'deg)';else msg.push('The program moves the servo on pin '+nd.srv+', but the servo does not move. Check its 3 wires.')}
+    if(nd.btn!=null)msg.unshift('Pin '+nd.btn+' reads '+(low?'LOW (0)':'HIGH (1)')+'. Press and hold the orange button cap to test.');
+    if(nd.us&&!usok)msg.push('The distance reads 0 cm: the ultrasonic sensor wiring is not right yet.');
+    $('tv').innerHTML=msg.map(function(x){return '<div>'+esc(x)+'</div>'}).join('');
+    function say(x){if(m.prog==='btn'&&!d.s('D'+nd.btn,'B1a')&&!d.s('D'+nd.btn,'B2a')&&!low)x='Not pressed';st.log.push(x);if(st.log.length>40)st.log.shift()}
+    var se=$('wser');se.textContent=st.log.join('\n');se.scrollTop=se.scrollHeight}
+  draw();tm=setInterval(function(){if(st.pw){st.t++;phys()}},100)}
+
+/* ===== Block Coder (Grades 6-9): blocks that become real Arduino C++ ===== */
+var BK={
+ pm:{c:'#2563eb',t:'set pin {pin} as {mode}',km:'កំណត់ pin ជា INPUT/OUTPUT',d:{pin:2,mode:'INPUT_PULLUP'},cpp:function(b){return 'pinMode('+b.pin+', '+b.mode+');'}},
+ sb:{c:'#7c3aed',t:'start Serial Monitor (9600)',km:'ចាប់ផ្តើម Serial Monitor',d:{},cpp:function(){return 'Serial.begin(9600);'}},
+ at:{c:'#12915a',t:'connect gate servo to pin {spin}',km:'ភ្ជាប់ servo',d:{spin:9},cpp:function(b){return 'gate.attach('+b.spin+');'}},
+ dw:{c:'#e8590c',t:'turn pin {pin} {lvl}',km:'បើក/បិទ pin (LED)',d:{pin:13,lvl:'HIGH'},cpp:function(b){return 'digitalWrite('+b.pin+', '+b.lvl+');'}},
+ sw:{c:'#12915a',t:'move gate to {ang}°',km:'បង្វិលទ្វារ',d:{ang:90},cpp:function(b){return 'gate.write('+b.ang+');'}},
+ pr:{c:'#7c3aed',t:'say {txt}',km:'បង្ហាញសារ',d:{txt:'Pressed'},cpp:function(b){return 'Serial.println("'+String(b.txt).replace(/["\\]/g,'')+'");'}},
+ rd:{c:'#0891b2',t:'measure distance → cm',km:'វាស់ចម្ងាយ',d:{},cpp:function(){return 'cm = readCM();'}},
+ pd:{c:'#7c3aed',t:'say the distance',km:'បង្ហាញចម្ងាយ',d:{},cpp:function(){return 'Serial.print("Distance: ");\nSerial.print(cm);\nSerial.println(" cm");'}},
+ wt:{c:'#a16207',t:'wait {ms} ms',km:'រង់ចាំ',d:{ms:100},cpp:function(b){return 'delay('+b.ms+');'}},
+ 'if':{c:'#d97706',t:'if {cond}',km:'ប្រសិនបើ … បើមិនដូច្នោះទេ',d:{cond:'p'},box:1}};
+var BCOND={p:['button pin 2 is PRESSED','digitalRead(2) == LOW'],np:['button pin 2 is NOT pressed','digitalRead(2) == HIGH'],near:['distance < 20 cm','cm < 20'],por:['PRESSED or distance < 20','digitalRead(2) == LOW || cm < 20']};
+var BOPT={pin:[2,3,4,5,6,7,8,9,10,11,12,13],mode:['INPUT_PULLUP','OUTPUT','INPUT'],spin:[3,9],lvl:['HIGH','LOW'],ang:[0,45,90,180],ms:[50,100,500,1000,5000],cond:Object.keys(BCOND)};
+var BMIS=[
+{id:'k1',n:'LED follows the button',e:'💡',goal:'When the button is pressed, the LED (pin 13) turns ON. When it is not pressed, the LED turns OFF.',km:'ចុចប៊ូតុង → LED ភ្លឺ · មិនចុច → LED រលត់',test:function(p){return tLED(p,HW)},hint:'Setup: set pin 2 as INPUT_PULLUP and pin 13 as OUTPUT. Loop: if button pressed → turn pin 13 HIGH, else → LOW.'},
+{id:'k2',n:'Talk on the Serial Monitor',e:'💬',goal:'Do mission 1, and also say “Pressed” or “Not pressed” on the Serial Monitor.',km:'បង្ហាញ “Pressed” ឬ “Not pressed”',test:function(p){return tLED(p,HW).concat(tSER(p,HW))},hint:'Add “start Serial Monitor” in setup, a “say” block in each part of the if, and “wait 100 ms” at the end of the loop.'},
+{id:'k3',n:'Open the coop gate',e:'🚪',goal:'Connect the gate servo to pin 9. Pressed → gate 90° (open). Not pressed → gate 0° (closed).',km:'ចុច → ទ្វារបើក 90° · មិនចុច → បិទ 0°',test:function(p){return tGATE(p,HW)},hint:'Setup: connect gate servo to pin 9. Loop: if pressed → move gate to 90°, else → 0°.'},
+{id:'k4',n:'Chicken safety',e:'🐔',goal:'Measure the distance. Open the gate if the button is pressed OR a chicken is closer than 20 cm. Otherwise close it.',km:'បើកទ្វារ បើចុច ឬ មានមាន់ជិតជាង 20 cm',test:function(p){return tSAFE(p,HW)},hint:'Loop: measure distance → cm, then if “PRESSED or distance < 20” → 90°, else → 0°.'}];
+function bnew(k){var b={k:k};var d=BK[k].d;for(var f in d)b[f]=d[f];if(BK[k].box){b.a=[];b.b=[]}return b}
+function bcpp(prog){var used={};(function walk(l){l.forEach(function(b){used[b.k]=1;if(b.a){walk(b.a);walk(b.b)}})})(prog.setup.concat(prog.loop));
+  var cond=JSON.stringify(prog).indexOf('"near"')>-1||JSON.stringify(prog).indexOf('"por"')>-1;
+  var o='';if(used.at||used.sw)o+='#include <Servo.h>\nServo gate;\n';var dist=used.rd||used.pd||cond;if(dist)o+='long cm = 0;\n\nlong readCM() {\n  digitalWrite(6, LOW);\n  delayMicroseconds(2);\n  digitalWrite(6, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(6, LOW);\n  return pulseIn(7, HIGH) / 58;\n}\n';if(o)o+='\n';
+  function lines(l,ind){return l.map(function(b){if(b.k==='if'){var s=ind+'if ('+BCOND[b.cond][1]+') {\n'+lines(b.a,ind+'  ');if(b.b.length)s+=ind+'} else {\n'+lines(b.b,ind+'  ');return s+ind+'}\n'}return BK[b.k].cpp(b).split('\n').map(function(x){return ind+x}).join('\n')+'\n'}).join('')}
+  o+='void setup() {\n'+(dist?'  pinMode(6, OUTPUT);  // distance sensor Trig\n  pinMode(7, INPUT);   // distance sensor Echo\n':'')+lines(prog.setup,'  ')+'}\n\nvoid loop() {\n'+lines(prog.loop,'  ')+'}\n';return o}
+function blocks(mi){stop();app.className='wide';var M=BMIS[mi];var key='cdq_bp_'+ME+'_'+M.id,prog;try{prog=JSON.parse(lsg(key))}catch(e){}if(!prog)prog={setup:[],loop:[]};var checks=0,target=null,sim;
+  var tabs=BMIS.map(function(x,i){var s=S.st[x.id]||0;return '<button class="chip" data-m="'+i+'" aria-pressed="'+(i===mi)+'">'+x.e+' '+x.n+' '+(s?'⭐'.repeat(s):'')+'</button>'}).join('');
+  app.innerHTML=whoBar()+'<div class="top"><button class="b sm" id="hm">⬅ Home</button><span>🧩 Block Coder <span class="km">សរសេរកូដដោយប្លុក</span></span></div><div class="chips">'+tabs+'</div><div class="ins" style="--c:#d97706">'+esc(M.goal)+'<br><span class="km" style="color:#fff7e6">'+esc(M.km)+'</span></div>'+
+   '<div class="split"><div><div class="panel"><div id="bw"></div></div><details><summary>👀 See the Arduino C++ code your blocks make <span class="km">មើលកូដ C++</span></summary><pre class="code" id="cpp"></pre></details></div>'+
+   '<div><div class="panel"><p><button class="b go" id="run">▶ Run</button> <button class="b" id="chk">✅ Check mission</button> <button class="b sm" id="hin">💡 Hint</button> <button class="b sm" id="rst">🧹 Clear</button></p><div id="rs"></div></div><div id="simh"></div></div></div>';
+  $('hm').onclick=home;whoWire();Array.prototype.forEach.call(app.querySelectorAll('[data-m]'),function(b){b.onclick=function(){blocks(+b.dataset.m)}});
+  sim=new SimView($('simh'),HW);LAB={stop:function(){sim.stop()}};
+  function persist(){lss(key,JSON.stringify(prog));$('cpp').textContent=bcpp(prog)}
+  function field(b,f){if(f==='txt')return '<input data-f="txt" value="'+esc(b.txt)+'" maxlength="24" aria-label="message">';var o=BOPT[f];return '<select data-f="'+f+'" aria-label="'+f+'">'+o.map(function(v){var l=f==='cond'?BCOND[v][0]:v;return '<option value="'+v+'"'+(String(b[f])===String(v)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
+  function label(b){return esc(BK[b.k].t).replace(/\{(\w+)\}/g,function(_,f){return field(b,f)})}
+  function ctl(){return '<span class="ctl"><button data-op="up" aria-label="move up">↑</button><button data-op="dn" aria-label="move down">↓</button><button data-op="rm" aria-label="delete">✕</button></span>'}
+  var REF=[];function list(l){var id=REF.push(l)-1;return '<div class="blist">'+l.map(function(b,i){var bi=REF.push({l:l,i:i,b:b})-1;
+      if(b.k==='if')return '<div class="cblk" style="background:'+BK.if.c+'" data-b="'+bi+'"><div class="lbl">'+label(b)+ctl()+'</div><div class="in">'+list(b.a)+'</div><div class="lbl">else</div><div class="in">'+list(b.b)+'</div></div>';
+      return '<div class="blk" style="background:'+BK[b.k].c+'" data-b="'+bi+'">'+label(b)+ctl()+'</div>'}).join('')+'<button class="addb" data-add="'+id+'">＋ add block</button></div>'}
+  function render(){REF=[];$('bw').innerHTML='<div class="hat">🟢 setup() · runs once <span class="km" style="color:#e2e8f0">ដំណើរការម្តង</span></div>'+list(prog.setup)+'<div class="hat">🔁 loop() · runs forever <span class="km" style="color:#e2e8f0">ដំណើរការរហូត</span></div>'+list(prog.loop);persist()}
+  $('bw').onclick=function(e){var a=e.target.closest('[data-add]');if(a){target=REF[+a.dataset.add];palette();return}
+    var op=e.target.dataset.op;if(op){var r=REF[+e.target.closest('[data-b]').dataset.b],l=r.l,i=l.indexOf(r.b);if(op==='rm')l.splice(i,1);else{var j=op==='up'?i-1:i+1;if(j>=0&&j<l.length){l[i]=l[j];l[j]=r.b}}render()}};
+  $('bw').onchange=function(e){var f=e.target.dataset.f;if(!f)return;var r=REF[+e.target.closest('[data-b]').dataset.b];var v=e.target.value;r.b[f]=/^\d+$/.test(v)?+v:v;persist()};
+  $('bw').oninput=function(e){if(e.target.dataset.f==='txt'){var r=REF[+e.target.closest('[data-b]').dataset.b];r.b.txt=e.target.value;persist()}};
+  function palette(){var d=document.createElement('div');d.className='pal';d.innerHTML='<div class="sheet"><h3>Choose a block <span class="km">ជ្រើសប្លុក</span></h3>'+Object.keys(BK).map(function(k){var b=bnew(k);return '<button class="blk" style="background:'+BK[k].c+'" data-k="'+k+'">'+esc(BK[k].t.replace(/\{(\w+)\}/g,function(_,f){return f==='cond'?'…':f==='txt'?'“…”':'['+b[f]+']'}))+'<small>'+esc(BK[k].km)+'</small></button>'}).join('')+'<p><button class="b sm" id="pc">Cancel</button></p></div>';
+    document.body.appendChild(d);d.onclick=function(e){var b=e.target.closest('[data-k]');if(b){target.push(bnew(b.dataset.k));d.remove();render()}else if(e.target===d||e.target.id==='pc')d.remove()}}
+  function comp(){var src=bcpp(prog),p=compile(src);if(p.errors.length){$('rs').innerHTML='<div class="err">'+p.errors.map(function(x){return 'Problem: '+esc(x.msg)}).join('\n')+'</div>';return null}return p}
+  $('run').onclick=function(){var p=comp();if(!p)return;sim.start(p);track('blk',M.id,'run','','');$('rs').innerHTML='<div class="fb ok">▶ Running! Hold the orange button. <span class="km">កំពុងដំណើរការ</span></div>'};
+  $('chk').onclick=function(){var p=comp();if(!p)return;checks++;var R=M.test(p);var ok=R.every(function(r){return r.ok});
+    $('rs').innerHTML='<ul class="res">'+R.map(function(r){return '<li class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✅ ':'❌ ')+esc(r.msg)+'</li>'}).join('')+'</ul>'+(ok?'<div class="fb ok"><b>🎉 Mission complete!</b> Open “See the Arduino C++ code” to read the real code.</div>':'');
+    track('blk',M.id,'check '+checks,ok,ok?'':R.filter(function(r){return !r.ok}).map(function(r){return r.msg}).join(' | '));
+    if(ok){var s=checks===1?3:checks<=3?2:1;if(s>(S.st[M.id]||0)){S.st[M.id]=s}S.xp+=15;save();track('done',M.id,s,1,checks+' checks')}};
+  $('hin').onclick=function(){track('hint',M.id,'','','');$('rs').innerHTML='<div class="hint">💡 '+esc(M.hint)+'</div>'};
+  $('rst').onclick=function(){prog={setup:[],loop:[]};render()};
+  render()}
+
+/* ===== Code Lab (Grades 10-12): type real Arduino C++ ===== */
+var CHW={};for(var _k in HW)CHW[_k]=HW[_k];CHW.servo=CHAL_SERVO;
+var CMIS=[
+{id:'c0',n:'Debug Me',e:'🐞',goal:'This sketch should light the LED while the button is held and print Pressed / Not pressed. It has 3 bugs. Verify, read the errors, fix them!',km:'កូដនេះមានកំហុស ៣ ។ រក ហើយកែវា!',hw:HW,test:function(p){return tLED(p,HW).concat(tSER(p,HW))},
+ start:'void setup() {\n  pinMode(2, INPUT);\n  pinMode(13, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (digitalRead(2) == HIGH) {\n    digitalWrite(13, HIGH);\n    Serial.println("Pressed")\n  } else {\n    digitalWrite(13, LOW);\n    Serial.println("Not pressed");\n  }\n  delay(100);\n}\n'},
+{id:'c1',n:'Button + LED + Serial',e:'💡',goal:'Write it yourself: pressed → LED 13 ON and print “Pressed”; not pressed → LED OFF and print “Not pressed”.',km:'សរសេរកូដដោយខ្លួនឯង',hw:HW,test:function(p){return tLED(p,HW).concat(tSER(p,HW))},
+ start:'void setup() {\n  // TODO: pin 2 = button (INPUT_PULLUP), pin 13 = LED (OUTPUT)\n  // TODO: start Serial at 9600\n}\n\nvoid loop() {\n  // TODO: if the button is pressed (LOW) ...\n\n  delay(100);\n}\n'},
+{id:'c2',n:'Gate Servo',e:'🚪',goal:'Add the servo on pin 9: pressed → gate.write(90), not pressed → gate.write(0).',km:'Servo នៅ pin 9',hw:HW,test:function(p){return tGATE(p,HW)},
+ start:'#include <Servo.h>\nServo gate;\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  // TODO: attach the gate servo to pin 9\n}\n\nvoid loop() {\n  // TODO: open (90) when pressed, close (0) when not\n  delay(100);\n}\n'},
+{id:'c3',n:'Toggle Door',e:'🔀',goal:'One press opens the door, the next press closes it. Holding the button must not make it flip again and again.',km:'ចុចម្តងបើក ចុចម្តងទៀតបិទ',hw:HW,test:function(p){return tTOG(p,HW)},
+ start:'#include <Servo.h>\nServo gate;\nbool doorOpen = false;\nint lastState = HIGH;\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  gate.attach(9);\n  gate.write(0);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int now = digitalRead(2);\n  // TODO: only on a NEW press (now LOW and lastState HIGH) flip doorOpen\n\n  lastState = now;\n}\n'},
+{id:'c4',n:'Smart Door Challenge',e:'🏆',goal:'Button (pin 2) opens the door. The door closes by itself after 5 seconds (use millis()). It must NEVER close while a chicken is closer than 20 cm (Trig 6, Echo 7). Servo is on pin '+CHAL_SERVO+'.',km:'ទ្វារបិទឯង ក្រោយ ៥ វិនាទី · កុំបិទពេលមានមាន់ < 20 cm',hw:CHW,test:function(p){return tSMART(p,CHW)},
+ start:'#include <Servo.h>\nServo gate;\nunsigned long openedAt = 0;\nbool doorOpen = false;\n\nlong readCM() {\n  digitalWrite(6, LOW);\n  delayMicroseconds(2);\n  digitalWrite(6, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(6, LOW);\n  return pulseIn(7, HIGH) / 58;\n}\n\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(6, OUTPUT);\n  pinMode(7, INPUT);\n  gate.attach('+CHAL_SERVO+');\n  gate.write(0);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long cm = readCM();\n  // TODO 1: button pressed → open the door and remember the time (millis)\n  // TODO 2: open for more than 5000 ms AND no chicken (cm >= 20) → close\n  delay(100);\n}\n'}];
+function codelab(mi){stop();app.className='wide';var M=CMIS[mi],key='cdq_cl_'+ME+'_'+M.id,src=lsg(key)||M.start,checks=0,sim,lastErr={};
+  var tabs=CMIS.map(function(x,i){var s=S.st[x.id]||0;return '<button class="chip" data-m="'+i+'" aria-pressed="'+(i===mi)+'">'+x.e+' '+x.n+' '+(s?'⭐'.repeat(s):'')+'</button>'}).join('');
+  app.innerHTML=whoBar()+'<div class="top"><button class="b sm" id="hm">⬅ Home</button><span>⌨️ Code Lab <span class="km">សរសេរកូដ C++</span></span></div><div class="chips">'+tabs+'</div><div class="ins" style="--c:#0e1830">'+esc(M.goal)+'<br><span class="km" style="color:#cfe0ff">'+esc(M.km)+'</span></div>'+
+   '<div class="split"><div><p><button class="b" id="vf">✔ Verify</button> <button class="b go" id="up">➜ Upload &amp; run</button> <button class="b" id="chk">✅ Check mission</button> <button class="b sm" id="rs0">↺ Reset code</button></p><div class="ed"><div class="gut" id="gut"></div><textarea class="code" id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Arduino code"></textarea></div><div id="out"></div></div><div><div id="simh"></div><div class="panel" id="rs"><h3>✅ Mission tests</h3><p class="sub">Press “Check mission” to test your code with a virtual button and chicken.</p></div></div></div>';
+  $('hm').onclick=home;whoWire();Array.prototype.forEach.call(app.querySelectorAll('[data-m]'),function(b){b.onclick=function(){codelab(+b.dataset.m)}});
+  sim=new SimView($('simh'),M.hw);LAB={stop:function(){sim.stop()}};var ta=$('src');ta.value=src;
+  function gut(errs){var n=ta.value.split('\n').length,el={};(errs||[]).forEach(function(e){el[e.line]=1});var g='';for(var i=1;i<=n;i++)g+=(el[i]?'<span class="e">'+i+'</span>':i)+'\n';$('gut').innerHTML=g}
+  ta.oninput=function(){lss(key,ta.value);gut()};ta.onscroll=function(){$('gut').scrollTop=ta.scrollTop};
+  ta.onkeydown=function(e){if(e.key==='Tab'){e.preventDefault();var s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end');ta.oninput()}};
+  function verify(kind){var p=compile(ta.value);gut(p.errors);
+    if(p.errors.length){var e0=p.errors[0];var sig=e0.msg.replace(/'[^']*'/g,"'…'");track('code',M.id,kind,0,(e0.line?'L'+e0.line+': ':'')+e0.msg.slice(0,70));
+      $('out').innerHTML='<div class="err">'+p.errors.map(function(e){return (e.line?'line '+e.line+': ':'')+'error: '+esc(e.msg)+(e.km?'  ('+esc(e.km)+')':'')}).join('\n')+'</div>';return null}
+    $('out').innerHTML='<div class="err okc">Done compiling. ✔ No errors. <span class="km">គ្មានកំហុស</span></div>';track('code',M.id,kind,1,'');return p}
+  $('vf').onclick=function(){verify('verify')};
+  $('up').onclick=function(){var p=verify('upload');if(p){sim.start(p);$('out').innerHTML+='<div class="err okc">Done uploading. ▶ Running on the virtual Arduino.</div>'}};
+  $('chk').onclick=function(){var p=verify('check');if(!p)return;checks++;var R=M.test(p),ok=R.every(function(r){return r.ok});
+    $('rs').innerHTML='<h3>✅ Mission tests</h3><ul class="res">'+R.map(function(r){return '<li class="'+(r.ok?'ok':'no')+'">'+(r.ok?'✅ ':'❌ ')+esc(r.msg)+'</li>'}).join('')+'</ul>'+(ok?'<div class="fb ok"><b>🎉 Mission complete!</b> Now try it on the real Arduino (teacher checks first).</div>':'');
+    track('ctest',M.id,'check '+checks,ok,ok?'':R.filter(function(r){return !r.ok}).map(function(r){return r.msg}).join(' | '));
+    if(ok){var s=checks===1?3:checks<=3?2:1;if(s>(S.st[M.id]||0))S.st[M.id]=s;S.xp+=20;save();track('done',M.id,s,1,checks+' checks')}};
+  $('rs0').onclick=function(){if(ta.dataset.c){ta.value=M.start;delete ta.dataset.c;this.textContent='↺ Reset code';ta.oninput()}else{ta.dataset.c=1;this.textContent='Tap again to reset'}};
+  gut()}
+
+/* ===== Teacher dashboard ===== */
+var ANAME={speed:'Speed Round'};U.forEach(function(u){u.acts.forEach(function(a){ANAME[a.id]=a.e+' '+a.n})});WM.forEach(function(m){ANAME[m.id]='🔌 '+m.n});BMIS.forEach(function(m){ANAME[m.id]='🧩 '+m.n});CMIS.forEach(function(m){ANAME[m.id]='⌨️ '+m.n});
+var ACTS=Object.keys(ANAME).filter(function(k){return k!=='speed'});
+var GS_CODE="// Coop Door Quest: Google Sheet receiver\n// 1. New Google Sheet > Extensions > Apps Script. Paste this, Save.\n// 2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.\n// 3. Copy the Web app URL into the teacher dashboard (Data & Sync).\nfunction doPost(e){\n  var lock=LockService.getScriptLock();lock.waitLock(20000);\n  try{\n    var sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Events')||SpreadsheetApp.getActiveSpreadsheet().insertSheet('Events');\n    if(sh.getLastRow()==0)sh.appendRow(['id','time','student','name','grade','group','class','kind','activity','item','ok','detail']);\n    var rows=JSON.parse(e.postData.contents).map(function(v){return [v.id,new Date(v.t),v.s,v.n,v.g,v.gr,v.c,v.k,v.a,v.i,v.ok,v.x]});\n    if(rows.length)sh.getRange(sh.getLastRow()+1,1,rows.length,12).setValues(rows);\n    return ContentService.createTextOutput('ok');\n  }finally{lock.releaseLock()}\n}\nfunction doGet(e){\n  var sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Events');\n  var v=sh?sh.getDataRange().getValues():[[]];v.shift();\n  var since=Number((e&&e.parameter&&e.parameter.since)||0);\n  var out=v.map(function(r){return {id:r[0],t:new Date(r[1]).getTime(),s:r[2],n:r[3],g:r[4],gr:r[5],c:r[6],k:r[7],a:r[8],i:r[9],ok:r[10],x:r[11]}}).filter(function(o){return o.t>since});\n  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+function teacherGate(){stop();app.className='';var pin=lsg('cdq_pin')||'1234';
+  app.innerHTML='<div class="top"><button class="b sm" id="bk">⬅ Back</button><span>🔒 Teacher</span></div><div class="panel frm"><label>Teacher PIN <span class="km">លេខសម្ងាត់គ្រូ</span><input class="inp" id="tp" type="password" inputmode="numeric" maxlength="8"></label><button class="b go" id="tg">Open dashboard</button><p class="sub" style="font-size:.9rem">First time? The PIN is 1234. Change it in Data &amp; Sync.</p></div>';
+  $('bk').onclick=function(){ME?home():login()};$('tp').focus();
+  function go(){if($('tp').value===pin){TV.tab='class';TV.sel=null;teacher()}else toast('Wrong PIN')}
+  $('tg').onclick=go;$('tp').onkeydown=function(e){if(e.key==='Enter')go()}}
+var TV={tab:'class',sel:null,gf:'',det:false};
+var KIND={q:'Quiz answer',done:'Finished ⭐',wire:'Wiring check',wtest:'Power on',blk:'Blocks',code:'Compile',ctest:'Code test',hint:'Hint',help:'🙋 Help',helpok:'Help done',login:'Signed in',speed:'Speed round'};
+function stats(){var P={},now=Date.now();
+  DB.ev.forEach(function(e){var p=P[e.s];if(!p){var s=DB.st[e.s]||{n:e.n,g:e.g,gr:e.gr,c:e.c};p=P[e.s]={id:e.s,n:s.n,g:s.g,gr:s.gr,c:s.c,stars:{},q:0,qok:0,wire:0,wireok:0,cerr:0,cok:0,last:0,first:e.t,recent:[],help:0,mis:{},hints:0}}
+    p.last=Math.max(p.last,e.t);
+    if(e.k==='done'){var st=+e.i||0;if(st>(p.stars[e.a]||0))p.stars[e.a]=st}
+    if(e.k==='q'||e.k==='wire'||e.k==='blk'&&e.i.indexOf('check')===0||e.k==='ctest'){p.recent.push(e.ok===1);if(p.recent.length>8)p.recent.shift()}
+    if(e.k==='q'){p.q++;if(e.ok===1)p.qok++;else{var key=e.a+'|'+e.i;p.mis[key]=(p.mis[key]||0)+1}}
+    if(e.k==='wire'){p.wire++;if(e.ok===1)p.wireok++}
+    if(e.k==='code'){if(e.ok===0)p.cerr++;else p.cok++}
+    if(e.k==='hint')p.hints++;
+    if(e.k==='help')p.help=e.t;if(e.k==='helpok')p.help=0});
+  Object.keys(P).forEach(function(k){var p=P[k];p.tot=Object.keys(p.stars).reduce(function(n,a){return n+p.stars[a]},0);p.done=Object.keys(p.stars).filter(function(a){return p.stars[a]>0}).length;p.acc=p.q?Math.round(100*p.qok/p.q):null;
+    var r=p.recent.slice(-6),bad=r.filter(function(x){return !x}).length;
+    p.status=p.help&&now-p.help<30*60000?['🙋','Asked for help',0]:now-p.last>20*60000?['⚪','Not active now',4]:(r.length>=4&&bad>=4)?['🔴','Stuck: '+bad+' of last '+r.length+' wrong',1]:(p.acc!=null&&p.acc<60)||(p.cerr>8&&p.cok<p.cerr/3)?['🟡','Struggling',2]:['🟢','On track',3]});
+  return P}
+function ago(t){var s=Math.round((Date.now()-t)/1000);if(s<60)return s+'s ago';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return new Date(t).toLocaleDateString()}
+function heat(v){if(v==null)return '<span class="heat" style="background:var(--line)">–</span>';var c=['#fbdad5','#ffe8a3','#c9f0d8','#7fdcaa'][v];return '<span class="heat" style="background:'+c+';color:#12203a">'+v+'★</span>'}
+function teacher(){stop();app.className='wide';var P=stats(),L=Object.keys(P).map(function(k){return P[k]});if(TV.gf)L=L.filter(function(p){return TV.gf==='lo'?+p.g<10:+p.g>=10});
+  L.sort(function(a,b){return a.status[2]-b.status[2]||(a.n||'').localeCompare(b.n||'')});
+  var tabs=[['class','👩‍🎓 Class'],['grid','⭐ Stars grid'],['mis','❌ Top mistakes'],['data','💾 Data & Sync']].map(function(t){return '<button class="chip" data-t="'+t[0]+'" aria-pressed="'+(TV.tab===t[0])+'">'+t[1]+'</button>'}).join('');
+  var act=L.filter(function(p){return Date.now()-p.last<20*60000}).length,help=L.filter(function(p){return p.status[0]==='🙋'}).length,stuck=L.filter(function(p){return p.status[0]==='🔴'}).length;
+  var h='<div class="top"><button class="b sm" id="bk">⬅ Exit</button><span>📊 Teacher dashboard <span class="km">ផ្ទាំងគ្រប់គ្រងរបស់គ្រូ</span></span><span class="sub" style="font-size:.85rem">updates every 5 s</span></div><div class="chips">'+tabs+' <select class="inp" id="gf" style="padding:4px 8px"><option value="">All grades</option><option value="lo"'+(TV.gf==='lo'?' selected':'')+'>Grades 6-9</option><option value="hi"'+(TV.gf==='hi'?' selected':'')+'>Grades 10-12</option></select></div>'+
+    '<div class="kpi"><div>Students<b>'+L.length+'</b></div><div>Active now<b>'+act+'</b></div><div>🙋 Hands up<b>'+help+'</b></div><div>🔴 Stuck<b>'+stuck+'</b></div></div>';
+  if(TV.tab==='class'){h+='<div class="tw"><table class="tbl"><thead><tr><th>Status</th><th>Student</th><th>Grade</th><th>Group</th><th>⭐</th><th>Done</th><th>Quiz accuracy</th><th>Wiring checks</th><th>Code errors</th><th>Last seen</th></tr></thead><tbody>'+
+      L.map(function(p){return '<tr class="clk" data-s="'+esc(p.id)+'"><td title="'+esc(p.status[1])+'">'+p.status[0]+' <small>'+esc(p.status[1])+'</small></td><td><b>'+esc(p.n)+'</b>'+(p.c?' <small>'+esc(p.c)+'</small>':'')+'</td><td>'+esc(p.g)+'</td><td>'+esc(p.gr||'')+'</td><td>'+p.tot+'</td><td>'+p.done+'/'+ACTS.length+'</td><td>'+(p.acc==null?'–':p.acc+'% <small>('+p.qok+'/'+p.q+')</small>')+'</td><td>'+p.wireok+'✓ / '+p.wire+'</td><td>'+p.cerr+'</td><td>'+ago(p.last)+'</td></tr>'}).join('')+'</tbody></table></div>';
+    if(!L.length)h+='<p class="sub">No data yet. Students sign in on this device, or import their progress in Data &amp; Sync.</p>';
+    if(TV.sel&&P[TV.sel])h+=detail(P[TV.sel])}
+  else if(TV.tab==='grid'){h+='<div class="tw"><table class="tbl"><thead><tr><th>Student</th>'+ACTS.map(function(a){return '<th title="'+esc(ANAME[a])+'" style="writing-mode:vertical-rl;transform:rotate(180deg);font-weight:600;font-size:.8rem">'+esc(ANAME[a])+'</th>'}).join('')+'</tr></thead><tbody>'+
+      L.map(function(p){return '<tr><td><b>'+esc(p.n)+'</b> <small>G'+esc(p.g)+'</small></td>'+ACTS.map(function(a){return '<td>'+heat(p.stars[a]==null?null:p.stars[a])+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'}
+  else if(TV.tab==='mis'){var ids={};L.forEach(function(p){ids[p.id]=1});var M={};
+    DB.ev.forEach(function(e){if(!ids[e.s])return;var bad=e.ok===0&&(e.k==='q'||e.k==='wire'||e.k==='code'||e.k==='ctest'||e.k==='blk');if(!bad)return;
+      var label=e.k==='q'?e.i:e.k==='wire'?'Wiring: '+e.x.split(',')[0]:e.k==='code'?'Code error: '+e.x.replace(/^L\d+: /,'').replace(/'[^']*'/g,'…'):(e.x.split(' | ')[0]||'test failed');
+      var k=e.a+'|'+label,m=M[k]||(M[k]={a:e.a,l:label,n:0,who:{},ans:{}});m.n++;m.who[e.s]=1;if(e.k==='q'&&e.x)m.ans[e.x]=(m.ans[e.x]||0)+1});
+    var top=Object.keys(M).map(function(k){return M[k]}).sort(function(a,b){return Object.keys(b.who).length-Object.keys(a.who).length||b.n-a.n}).slice(0,25);
+    h+='<p class="sub">What to re-teach: the questions and errors most students got wrong. <span class="km">អ្វីដែលត្រូវបង្រៀនឡើងវិញ</span></p><div class="tw"><table class="tbl"><thead><tr><th>Activity</th><th>Question / error</th><th>Students</th><th>Times</th><th>Most common wrong answer</th></tr></thead><tbody>'+
+      top.map(function(m){var wa=Object.keys(m.ans).sort(function(a,b){return m.ans[b]-m.ans[a]})[0];return '<tr><td>'+esc(ANAME[m.a]||m.a)+'</td><td>'+esc(m.l)+'</td><td>'+Object.keys(m.who).length+'</td><td>'+m.n+'</td><td>'+(wa?esc(wa):'')+'</td></tr>'}).join('')+'</tbody></table></div>'}
+  else h+=dataTab();
+  app.innerHTML=h;
+  $('bk').onclick=function(){ME?home():login()};$('gf').onchange=function(){TV.gf=this.value;teacher()};
+  Array.prototype.forEach.call(app.querySelectorAll('[data-t]'),function(b){b.onclick=function(){TV.tab=b.dataset.t;teacher()}});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-s]'),function(r){r.onclick=function(){TV.sel=TV.sel===r.dataset.s?null:r.dataset.s;teacher()}});
+  if($('hok'))$('hok').onclick=function(){track('helpok','','','','teacher',TV.sel);teacher()};
+  if($('det'))$('det').ontoggle=function(){TV.det=this.open};if(TV.tab==='data')dataWire();
+  else tm=setInterval(function(){if(document.activeElement&&document.activeElement.tagName==='SELECT')return;var y=window.scrollY;teacher();window.scrollTo(0,y)},5000)}
+function detail(p){var ev=DB.ev.filter(function(e){return e.s===p.id}).slice(-40).reverse();
+  var mis=Object.keys(p.mis).sort(function(a,b){return p.mis[b]-p.mis[a]}).slice(0,6);
+  return '<div class="panel" style="margin-top:12px"><h3>'+p.status[0]+' '+esc(p.n)+' · G'+esc(p.g)+(p.gr?' · Group '+esc(p.gr):'')+'</h3>'+(p.status[0]==='🙋'?'<p><button class="b go sm" id="hok">✔ Mark help as done</button></p>':'')+
+   '<p><b>Stars:</b> '+ACTS.filter(function(a){return p.stars[a]!=null}).map(function(a){return esc(ANAME[a])+' '+heat(p.stars[a])}).join(' · ')+'</p>'+
+   (mis.length?'<p><b>Often wrong:</b></p><ul>'+mis.map(function(k){var s=k.split('|');return '<li>'+esc(ANAME[s[0]]||s[0])+': '+esc(s[1])+' ('+p.mis[k]+'×)</li>'}).join('')+'</ul>':'')+
+   '<p><b>Hints used:</b> '+p.hints+' · <b>Time on task:</b> '+Math.max(1,Math.round((p.last-p.first)/60000))+' min (first to last activity)</p>'+
+   '<details id="det"'+(TV.det?' open':'')+'><summary>Last 40 actions</summary><table class="tbl"><tbody>'+ev.map(function(e){return '<tr><td>'+new Date(e.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</td><td>'+(e.ok===1?'✅':e.ok===0?'❌':'•')+'</td><td>'+esc(KIND[e.k]||e.k)+'</td><td>'+esc(ANAME[e.a]||e.a)+'</td><td>'+esc(e.i)+'</td><td><small>'+esc(e.x)+'</small></td></tr>'}).join('')+'</tbody></table></details></div>'}
+function csv(rows){return rows.map(function(r){return r.map(function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\n')}
+function dataTab(){var u=syncURL();return '<div class="panel"><h3>📥 Collect from other computers / phones</h3><p class="sub" style="font-size:.95rem">Paste one or more progress codes (each starts with CDQ), or open progress / backup files.</p><textarea class="inp" id="codes" rows="4" placeholder="CDQ1.…"></textarea><p><button class="b go sm" id="imc">Import codes</button> <label class="b sm" style="display:inline-block">📂 Open files<input type="file" id="imf" accept=".json,application/json" multiple hidden></label></p></div>'+
+  '<div class="panel"><h3>📤 Export</h3><p><button class="b sm" id="xs">Summary (CSV, for Excel)</button> <button class="b sm" id="xe">All actions (CSV)</button> <button class="b sm" id="xb">Full backup (.json)</button></p><p class="sub" style="font-size:.9rem">Tip: at the end of each class, save a backup from every computer and open them all here.</p></div>'+
+  '<div class="panel"><h3>🌐 Live sync with Google Sheets (needs internet)</h3><p class="sub" style="font-size:.95rem">When a Web app URL is set on a student computer, every answer is sent to your Google Sheet. Press “Pull” here to see all computers live. Set the same URL on every computer.</p><input class="inp" id="gu" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(u)+'"><p><button class="b sm" id="gs">Save URL on this computer</button> <button class="b sm" id="gp">⬇ Pull from sheet</button> <button class="b sm" id="gn">⬆ Send waiting data ('+QUE.length+')</button></p><details><summary>Apps Script code to paste into your Google Sheet</summary><pre class="code" id="gsc">'+esc(GS_CODE)+'</pre><button class="b sm" id="gcp">📋 Copy code</button></details><p class="sub" style="font-size:.85rem">Privacy: the sheet holds student names. Keep the URL private.</p></div>'+
+  '<div class="panel"><h3>⚙️ Settings</h3><p>New PIN: <input class="inp" id="np" style="width:120px" inputmode="numeric" maxlength="8"> <button class="b sm" id="nps">Save PIN</button></p><p>Hide a student from the sign-in list (keeps data): <select class="inp" id="hs">'+Object.keys(DB.st).map(function(k){return '<option value="'+esc(k)+'">'+esc(DB.st[k].n)+'</option>'}).join('')+'</select> <button class="b sm" id="hsb">Hide</button></p><p>Delete ALL data on this computer: type DELETE <input class="inp" id="dl" style="width:120px"> <button class="b sm" id="dlb">Delete</button></p></div>'}
+function dataWire(){
+  $('imc').onclick=function(){var cs=$('codes').value.match(/CDQ[01]\.[A-Za-z0-9+\/=\s]+/g)||[],tot=0,left=cs.length;if(!left){toast('No codes found');return}cs.forEach(function(c){readCode(c,function(ev){if(ev)tot+=mergeEv(ev);if(--left===0){toast('Imported '+tot+' new records');$('codes').value=''}})})};
+  $('imf').onchange=function(){var fs=Array.prototype.slice.call(this.files),tot=0,left=fs.length;fs.forEach(function(f){var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);var ev=j.ev||j;if(j.st)Object.keys(j.st).forEach(function(k){if(!DB.st[k])DB.st[k]=j.st[k]});tot+=mergeEv(ev)}catch(e){}if(--left===0)toast('Imported '+tot+' new records from '+fs.length+' file(s)')};r.readAsText(f)})};
+  var d=new Date().toISOString().slice(0,10);
+  $('xs').onclick=function(){var P=stats();download('coop-door-summary-'+d+'.csv',csv([['Name','Grade','Group','Class','Stars','Activities done','Quiz right','Quiz total','Quiz %','Wiring OK','Wiring checks','Code errors','Hints','Last seen'].concat(ACTS.map(function(a){return ANAME[a]}))].concat(Object.keys(P).map(function(k){var p=P[k];return [p.n,p.g,p.gr,p.c,p.tot,p.done,p.qok,p.q,p.acc,p.wireok,p.wire,p.cerr,p.hints,new Date(p.last).toLocaleString()].concat(ACTS.map(function(a){return p.stars[a]==null?'':p.stars[a]}))}))),'text/csv')};
+  $('xe').onclick=function(){download('coop-door-actions-'+d+'.csv',csv([['time','name','grade','group','class','kind','activity','item','correct','detail']].concat(DB.ev.map(function(e){return [new Date(e.t).toLocaleString(),e.n,e.g,e.gr,e.c,e.k,ANAME[e.a]||e.a,e.i,e.ok,e.x]}))),'text/csv')};
+  $('xb').onclick=function(){download('coop-door-backup-'+DEV+'-'+d+'.json',JSON.stringify({cdq:1,st:DB.st,ev:DB.ev}),'application/json')};
+  $('gs').onclick=function(){var v=$('gu').value.trim();if(v&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(v)){toast('That does not look like an Apps Script URL');return}lss('cdq_url',v);if(v&&!QUE.length){QUE=DB.ev.slice(-3000);lss('cdq_q',JSON.stringify(QUE))}toast(v?'Saved. Sending data…':'Sync turned off');flushSync(function(ok){teacher()})};
+  $('gn').onclick=function(){flushSync(function(ok){toast(ok?'Sent ✅':'Could not send (offline or no URL)');teacher()})};
+  $('gp').onclick=function(){var u=syncURL();if(!u){toast('Save the URL first');return}toast('Pulling…');fetch(u+'?since=0').then(function(r){return r.json()}).then(function(j){toast('Got '+mergeEv(j)+' new records');TV.tab='class';teacher()}).catch(function(){toast('Could not reach the sheet')})};
+  $('gcp').onclick=function(){try{navigator.clipboard.writeText(GS_CODE).then(function(){toast('Copied ✅')})}catch(e){}};
+  $('nps').onclick=function(){var v=$('np').value.trim();if(v.length<4){toast('Use at least 4 digits');return}lss('cdq_pin',v);toast('PIN saved')};
+  $('hsb').onclick=function(){var k=$('hs').value;if(DB.st[k]){DB.st[k].hide=1;saveDB();toast('Hidden');teacher()}};
+  $('dlb').onclick=function(){if($('dl').value!=='DELETE'){toast('Type DELETE first');return}var keep=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^cdq_(db|s_|bp_|cl_|me|q|seq)/.test(k))keep.push(k)}keep.forEach(function(k){localStorage.removeItem(k)});DB={st:{},ev:[]};QUE=[];ME=null;toast('All data deleted');login()}}
+
+/* ===== New home screen and start-up ===== */
+var _stop=stop;stop=function(){if(LAB&&LAB.stop)LAB.stop();_stop();var p=document.querySelector('.pal');if(p)p.remove()};
+var _unit=unit;unit=function(i){_unit(i);app.className='';app.insertAdjacentHTML('afterbegin',whoBar());whoWire()};
+var _play=play;play=function(a,b){app.className='';_play(a,b)};
+var _lab=lab;lab=function(){app.className='';_lab()};
+function mstars(list){return list.reduce(function(n,m){return n+(S.st[m.id]||0)},0)}
+home=function(){if(!ME){login();return}stop();kmc();app.className='';var lo=band()==='lo';
+  var h=whoBar()+'<div class="top"><span></span><button class="b sm" id="kb">ខ្មែរ: '+(S.km?'on':'off')+'</button></div><h1>🐔 Coop Door Quest</h1><p class="sub">M4 · Buttons &amp; Serial Monitor. Learn it, wire it, code it, test it!<br><span class="km">មេរៀនទី ៤៖ ប៊ូតុង និង Serial Monitor</span></p><b>XP '+S.xp+' · Level '+(1+Math.floor(S.xp/100))+'</b><div class="bar"><i style="width:'+(S.xp%100)+'%"></i></div>';
+  h+='<h2>🛠️ Build &amp; code <span class="km">សាងសង់ និងសរសេរកូដ</span></h2>';
+  h+='<button class="card-b" style="--c:#0f766e" id="gw"><span class="e">🔌</span><b>Wiring Workbench</b><small>Connect real parts to the Arduino and power it on. '+mstars(WM)+' / '+WM.length*3+' stars <span class="km">ភ្ជាប់ខ្សែ ដូចពិត</span></small></button>';
+  h+='<button class="card-b" style="--c:#d97706" id="gb"><span class="e">🧩</span><b>Block Coder</b>'+(lo?'<span class="tag">For you · G6-9</span>':'')+'<small>Snap blocks, run them on a virtual Arduino, see the C++. '+mstars(BMIS)+' / '+BMIS.length*3+' stars <span class="km">សរសេរកូដដោយប្លុក</span></small></button>';
+  h+='<button class="card-b" style="--c:#0e1830" id="gc"><span class="e">⌨️</span><b>Code Lab (C++)</b>'+(!lo?'<span class="tag">For you · G10-12</span>':'')+'<small>Type real Arduino code, verify, upload, pass the tests. '+mstars(CMIS)+' / '+CMIS.length*3+' stars <span class="km">សរសេរកូដ C++ ពិតៗ</span></small></button>';
+  h+='<h2>🎮 Learn &amp; practise <span class="km">រៀន និងហាត់</span></h2>';
+  U.forEach(function(u,i){h+='<button class="card-b" style="--c:'+u.c+'" data-u="'+i+'"><span class="e">'+u.e+'</span><b>'+u.n+'</b><small>'+ustars(u)+' / '+u.acts.length*3+' stars</small></button>'});
+  h+='<button class="card-b" style="--c:#7c3aed" id="lb"><span class="e">🧪</span><b>Chicken Door Lab</b><small>Test the code in a virtual coop. No score.</small></button><button class="card-b" style="--c:#d9480f" id="sp"><span class="e">⏱</span><b>Speed Round</b><small>60 seconds, all topics. Best: '+S.sp+'</small></button>';
+  h+='<p style="margin-top:18px"><button class="b sm" id="tch">🔒 Teacher</button></p>';
+  app.innerHTML=h;whoWire();$('kb').onclick=function(){S.km=S.km?0:1;save();home()};$('lb').onclick=lab;$('sp').onclick=speed;$('tch').onclick=teacherGate;
+  $('gw').onclick=function(){wiring(0)};$('gb').onclick=function(){blocks(0)};$('gc').onclick=function(){codelab(0)};
+  Array.prototype.forEach.call(app.querySelectorAll('[data-u]'),function(b){b.onclick=function(){unit(+b.dataset.u)}})};
+home();
+
+</script>
+</body>
+</html>
