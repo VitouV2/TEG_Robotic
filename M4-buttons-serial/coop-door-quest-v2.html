@@ -455,8 +455,9 @@ var _fin=finish;finish=function(){try{track('done',P.A.id,Math.max(0,P.h),P.h>0,
 var DEFAULT_URL='';
 function syncURL(){var v=lsg('cdq_url');return v==null?DEFAULT_URL:v}
 var QUE=(function(){try{return JSON.parse(lsg('cdq_q'))||[]}catch(e){return []}})();
-function queueSync(e){if(!syncURL())return;QUE.push(e);if(QUE.length>5000)QUE.splice(0,QUE.length-5000);lss('cdq_q',JSON.stringify(QUE))}
+function queueSync(e){if(!syncURL())return;QUE.push(e);if(QUE.length>5000)QUE.splice(0,QUE.length-5000);lss('cdq_q',JSON.stringify(QUE));clearTimeout(queueSync.t);queueSync.t=setTimeout(function(){flushSync()},2000)}
 var syncing=false;
+window.addEventListener('pagehide',function(){var u=syncURL();if(u&&QUE.length&&navigator.sendBeacon){try{if(navigator.sendBeacon(u,new Blob([JSON.stringify(QUE.slice(0,300))],{type:'text/plain'}))){QUE.splice(0,300);lss('cdq_q',JSON.stringify(QUE))}}catch(e){}}});
 function flushSync(cb){var u=syncURL();if(!u||!QUE.length||syncing||!navigator.onLine){if(cb)cb(false);return}syncing=true;var batch=QUE.slice(0,300);
   fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(batch)}).then(function(){QUE.splice(0,batch.length);lss('cdq_q',JSON.stringify(QUE));lss('cdq_last',Date.now());syncing=false;if(cb)cb(true)}).catch(function(){syncing=false;if(cb)cb(false)})}
 setInterval(function(){flushSync()},15000);
